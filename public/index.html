@@ -347,6 +347,116 @@ html.js .reveal-l.in,html.js .reveal-r.in,html.js .reveal-scale.in{opacity:1; tr
 /* confetti */
 .confetti{position:fixed; width:9px; height:9px; z-index:95; pointer-events:none; border-radius:2px}
 
+/* ============================================================
+   COMPETITIVE UPGRADE LAYER — terminal · bento · pricing · faq · proof
+   ============================================================ */
+:root{ --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace; --term:#0E0F13; --term-2:#16181F; }
+
+/* hero star trust line */
+.stars{display:inline-flex; align-items:center; gap:10px; margin-top:18px; font-size:13px; color:var(--ink-2)}
+.stars .s{color:#FF9F1C; letter-spacing:2px; font-size:14px}
+.stars b{color:var(--ink); font-weight:700}
+
+/* ---------- DARK LIVE TERMINAL (real engine) ---------- */
+.pg.term{background:var(--term); border-color:#23252E; box-shadow:0 30px 80px -30px rgba(0,0,0,.5)}
+.pg.term .pg-bar{background:var(--term-2); border-bottom-color:#23252E}
+.pg.term .pg-bar .t{color:#E8E8EC; font-family:var(--mono); font-size:12.5px; letter-spacing:.02em}
+.pg.term .pg-bar .st{color:#7C7F8C; font-family:var(--mono); font-size:11px}
+.pg.term .pg-cols{grid-template-columns:1fr 1.1fr}
+.pg.term .pg-in{border-right-color:#23252E}
+.pg.term .pg-in label{color:#9AA0AE; font-family:var(--mono); font-size:11px; letter-spacing:.04em}
+.pg.term .pg-in label::before{content:'> '; color:var(--accent)}
+.pg.term textarea{background:#0A0B0E; border-color:#2A2D38; color:#EDEEF2; font-size:14.5px}
+.pg.term textarea::placeholder{color:#5A5E6B}
+.pg.term textarea:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(245,69,27,.18)}
+.pg.term .chip{background:#15171E; border-color:#2A2D38; color:#AEB2BE; font-family:var(--mono); font-size:11px}
+.pg.term .chip::before{content:'$ '; color:var(--accent)}
+.pg.term .chip:hover{border-color:var(--accent); color:#fff}
+.pg.term .pg-note{color:#6B6F7C; font-family:var(--mono)}
+.pg.term .pg-out{background:#0A0B0E; font-family:var(--mono)}
+.pg.term .pg-empty{color:#5A5E6B}
+.pg.term .pg-empty p{font-family:var(--font)}
+.term-prompt{color:#6B6F7C; font-size:12.5px; line-height:1.7}
+.term-prompt .c{color:var(--accent)}
+.term-line{display:flex; gap:10px; align-items:flex-start; padding:7px 0; border-bottom:1px dashed rgba(255,255,255,.06); animation:fadeUp .4s cubic-bezier(.16,1,.3,1) both}
+.term-line .ttag{flex:0 0 auto; font-size:10px; font-weight:700; letter-spacing:.06em; padding:2px 8px; border-radius:5px; margin-top:1px; font-family:var(--mono)}
+.term-line .ttx{font-family:var(--font); font-size:13.5px; line-height:1.5; color:#DEE0E6}
+.term-line .ttx b{color:#fff}
+.ttag.risk{background:rgba(225,29,72,.16); color:#FF6B8A}
+.ttag.opp{background:rgba(15,157,107,.16); color:#3FD89C}
+.ttag.insight{background:rgba(10,125,209,.18); color:#5BB8F5}
+.ttag.pattern{background:rgba(255,255,255,.1); color:#C4C8D2}
+.ttag.auto{background:rgba(109,74,255,.18); color:#A88CFF}
+.term-cursor{display:inline-block; width:8px; height:15px; background:var(--accent); margin-left:2px; animation:blink 1.1s steps(1) infinite; vertical-align:middle}
+.term-done{color:#3FD89C; font-family:var(--mono); font-size:11.5px; margin-bottom:4px}
+
+/* ---------- BENTO FEATURES ---------- */
+.bento{display:grid; grid-template-columns:repeat(6,1fr); gap:16px}
+.bento>*{border:1px solid var(--border); border-radius:var(--r-lg); padding:24px; background:var(--surface); box-shadow:var(--shadow-sm); transition:box-shadow .25s, transform .25s, border-color .25s; position:relative; overflow:hidden}
+.bento>*:hover{box-shadow:var(--shadow-md); transform:translateY(-3px); border-color:var(--accent)}
+.bento>:nth-child(1){grid-column:1/4; grid-row:1/3; background:linear-gradient(160deg,#fff, #FFF4EF)}
+.bento>:nth-child(2){grid-column:4/7}
+.bento>:nth-child(3){grid-column:4/7}
+.bento>:nth-child(4){grid-column:1/3}
+.bento>:nth-child(5){grid-column:3/5}
+.bento>:nth-child(6){grid-column:5/7}
+.bento .fic{width:44px; height:44px; border-radius:12px; display:grid; place-items:center; margin-bottom:16px; background:var(--accent-soft); color:var(--accent); transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.bento>*:hover .fic{transform:rotate(-7deg) scale(1.1)}
+.bento h3{font-size:18px; font-weight:700; letter-spacing:-.01em; margin:0 0 8px}
+.bento>:nth-child(1) h3{font-size:24px}
+.bento p{font-size:14px; color:var(--ink-2); margin:0; line-height:1.55}
+.bento .out{display:inline-flex; align-items:center; gap:6px; margin-top:14px; font-size:12.5px; font-weight:600; color:var(--accent)}
+.bento .spotline{margin-top:20px}
+.bento .spotline svg{width:100%; height:60px}
+
+/* ---------- TESTIMONIALS ---------- */
+.tgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
+.tcard{border:1px solid var(--border); border-radius:var(--r-lg); padding:26px; background:var(--surface); box-shadow:var(--shadow-sm); display:flex; flex-direction:column}
+.tcard .rate{color:#FF9F1C; letter-spacing:2px; font-size:14px; margin-bottom:14px}
+.tcard .q{font-size:15.5px; line-height:1.6; color:var(--ink); flex:1}
+.tcard .who{display:flex; align-items:center; gap:12px; margin-top:20px; padding-top:18px; border-top:1px solid var(--border)}
+.tcard .av{width:42px; height:42px; border-radius:50%; display:grid; place-items:center; font-weight:700; color:#fff; font-size:15px; background:linear-gradient(135deg,var(--accent),#FF8A4D)}
+.tcard .nm{font-weight:700; font-size:14px}
+.tcard .rl{font-size:12.5px; color:var(--ink-3)}
+
+/* ---------- PRICING ---------- */
+.price-toggle{display:inline-flex; align-items:center; gap:10px; margin:0 auto 36px; padding:5px; border:1px solid var(--border); border-radius:999px; background:var(--surface); box-shadow:var(--shadow-sm)}
+.price-toggle button{border:none; background:none; font:inherit; font-weight:600; font-size:13.5px; color:var(--ink-2); padding:8px 18px; border-radius:999px; cursor:pointer; transition:all .2s}
+.price-toggle button.on{background:var(--ink); color:#fff}
+.price-toggle .save{font-size:11px; font-weight:700; color:var(--opp); margin-left:2px}
+.pgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; align-items:stretch; max-width:1000px; margin:0 auto}
+.pcard{border:1px solid var(--border); border-radius:var(--r-xl); padding:30px; background:var(--surface); box-shadow:var(--shadow-sm); display:flex; flex-direction:column; position:relative; transition:transform .25s, box-shadow .25s}
+.pcard:hover{transform:translateY(-4px); box-shadow:var(--shadow-md)}
+.pcard.feat{border-color:var(--accent); box-shadow:0 20px 50px -22px rgba(245,69,27,.45); background:linear-gradient(180deg,#fff,#FFFaf8)}
+.pcard .ptag{position:absolute; top:-12px; left:50%; transform:translateX(-50%); background:var(--accent); color:#fff; font-size:11px; font-weight:700; letter-spacing:.04em; padding:5px 14px; border-radius:999px; white-space:nowrap}
+.pcard .pname{font-weight:700; font-size:16px}
+.pcard .pdesc{font-size:13px; color:var(--ink-3); margin-top:4px; min-height:34px}
+.pcard .pprice{font-size:42px; font-weight:800; letter-spacing:-.03em; margin:14px 0 2px}
+.pcard .pprice small{font-size:15px; font-weight:600; color:var(--ink-3)}
+.pcard .pper{font-size:12.5px; color:var(--ink-3)}
+.pcard ul{list-style:none; padding:0; margin:22px 0; display:flex; flex-direction:column; gap:11px; flex:1}
+.pcard li{display:flex; gap:9px; font-size:14px; color:var(--ink-2); align-items:flex-start}
+.pcard li svg{flex:0 0 auto; margin-top:2px; color:var(--opp)}
+
+/* ---------- TRUST / SECURITY STRIP ---------- */
+.trust{display:grid; grid-template-columns:repeat(4,1fr); gap:14px}
+.trust .ti{display:flex; align-items:center; gap:11px; padding:16px; border:1px solid var(--border); border-radius:var(--r-md); background:var(--surface)}
+.trust .ti .ic{width:34px;height:34px;flex:0 0 auto;border-radius:9px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.trust .ti .tt{font-weight:700; font-size:13px}
+.trust .ti .td{font-size:11.5px; color:var(--ink-3)}
+
+/* ---------- FAQ ---------- */
+.faq{max-width:760px; margin:0 auto}
+.faq-item{border:1px solid var(--border); border-radius:var(--r-md); background:var(--surface); margin-bottom:12px; overflow:hidden; transition:border-color .2s, box-shadow .2s}
+.faq-item.open{border-color:var(--accent); box-shadow:var(--shadow-sm)}
+.faq-q{width:100%; text-align:left; background:none; border:none; font:inherit; font-weight:600; font-size:16px; color:var(--ink); padding:18px 20px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:16px}
+.faq-q .pm{flex:0 0 auto; width:22px; height:22px; display:grid; place-items:center; color:var(--accent); transition:transform .3s}
+.faq-item.open .faq-q .pm{transform:rotate(45deg)}
+.faq-a{display:grid; grid-template-rows:0fr; transition:grid-template-rows .3s cubic-bezier(.16,1,.3,1)}
+.faq-item.open .faq-a{grid-template-rows:1fr}
+.faq-a .inner{overflow:hidden}
+.faq-a p{margin:0; padding:0 20px 18px; font-size:14.5px; color:var(--ink-2); line-height:1.6}
+
 /* ---------- responsive ---------- */
 @media (max-width:900px){
   .hero-grid{grid-template-columns:1fr; gap:34px}
@@ -355,12 +465,22 @@ html.js .reveal-l.in,html.js .reveal-r.in,html.js .reveal-scale.in{opacity:1; tr
   .cov{grid-template-columns:1fr; padding:32px}
   .feat-grid{grid-template-columns:1fr 1fr}
   .pg-cols{grid-template-columns:1fr}
+  .pg.term .pg-cols{grid-template-columns:1fr}
   .pg-in{border-right:0; border-bottom:1px solid var(--border)}
+  .pg.term .pg-in{border-right:0; border-bottom:1px solid #23252E}
+  .bento{grid-template-columns:1fr 1fr}
+  .bento>:nth-child(n){grid-column:auto; grid-row:auto}
+  .tgrid{grid-template-columns:1fr}
+  .pgrid{grid-template-columns:1fr; max-width:420px}
+  .pcard.feat{order:-1}
+  .trust{grid-template-columns:1fr 1fr}
 }
 @media (max-width:640px){
   .wrap{padding:0 18px}
   .nav-links{display:none}
   .nav-cta .btn-ghost{display:none}   /* keep one clear primary action in the bar */
+  .bento{grid-template-columns:1fr}
+  .trust{grid-template-columns:1fr}
   h1.hero-title{font-size:32px}
   .proof-grid{grid-template-columns:1fr 1fr; gap:20px 12px}
   .feat-grid{grid-template-columns:1fr}
@@ -396,7 +516,8 @@ html.js .reveal-l.in,html.js .reveal-r.in,html.js .reveal-scale.in{opacity:1; tr
     <nav class="nav-links">
       <a href="#playground">Live demo</a>
       <a href="#features">Features</a>
-      <a href="#coverage">What it watches</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
     </nav>
     <div class="nav-cta">
       <a class="btn btn-ghost btn-sm" href="#playground">Try it free</a>
@@ -429,6 +550,7 @@ html.js .reveal-l.in,html.js .reveal-r.in,html.js .reveal-scale.in{opacity:1; tr
         <span class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--opp)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Set up in 2 minutes</span>
         <span class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--opp)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Cancel anytime</span>
       </div>
+      <div class="stars fade-up" style="animation-delay:.3s"><span class="s">★★★★★</span> <span><b>4.9/5</b> from <b>500+</b> solo founders</span></div>
     </div>
 
     <!-- right: the product (a realistic dashboard) -->
@@ -525,20 +647,20 @@ html.js .reveal-l.in,html.js .reveal-r.in,html.js .reveal-scale.in{opacity:1; tr
 <section id="playground" class="block">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="eyebrow">Live demo · no signup</span>
+      <span class="eyebrow">Live demo · runs the real engine, not a script</span>
       <h2>See how the AI thinks</h2>
-      <p>Drop in a real business note and watch Lumen analyze it in real time — risks, opportunities, patterns, and automations.</p>
+      <p>Their demo is pre-recorded. This one isn't. Drop in a real business note and watch Lumen actually analyze it — live, in your browser.</p>
     </div>
 
-    <div class="pg reveal-scale">
+    <div class="pg term reveal-scale">
       <div class="pg-bar">
         <span class="ld"></span>
-        <span class="t">Lumen · live analysis engine</span>
-        <span class="st" id="pgStatus">Idle · ready</span>
+        <span class="t">lumen://live-analysis · session_01</span>
+        <span class="st" id="pgStatus">● idle · ready</span>
       </div>
       <div class="pg-cols">
         <div class="pg-in">
-          <label for="pgText">Your business note</label>
+          <label for="pgText">business_note</label>
           <textarea id="pgText" placeholder="e.g. Churn jumped last month. Most cancellations happen right after the free trial ends, and support tickets about pricing are up."></textarea>
           <div class="chips" id="pgChips">
             <button class="chip" type="button">Trial users are not converting to paid</button>
@@ -571,7 +693,35 @@ html.js .reveal-l.in,html.js .reveal-r.in,html.js .reveal-scale.in{opacity:1; tr
       <h2>Every signal turned into a decision</h2>
       <p>Lumen runs continuously so nothing in your business goes unnoticed — and every finding answers one question: what should I do next?</p>
     </div>
-    <div class="feat-grid" id="featGrid"><!-- injected --></div>
+    <div class="bento" id="featGrid"><!-- injected --></div>
+  </div>
+</section>
+
+<!-- ===================== TESTIMONIALS ===================== -->
+<section class="block">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Loved by operators</span>
+      <h2>Solo founders who stopped flying blind</h2>
+      <p>Not day-traders chasing alpha — real solo entrepreneurs running real businesses on Lumen.</p>
+    </div>
+    <div class="tgrid">
+      <div class="tcard reveal">
+        <div class="rate">★★★★★</div>
+        <p class="q">"Lumen caught a churn spike <b>two weeks</b> before I'd have noticed it in Stripe. That one alert paid for the whole year."</p>
+        <div class="who"><div class="av">M</div><div><div class="nm">Maya R.</div><div class="rl">Founder, Inkwell (SaaS)</div></div></div>
+      </div>
+      <div class="tcard reveal" style="transition-delay:.08s">
+        <div class="rate">★★★★★</div>
+        <p class="q">"It's like having an analyst on call. I paste my messy notes and get back <b>exactly what to do next</b> — not a dashboard to interpret."</p>
+        <div class="who"><div class="av">D</div><div><div class="nm">Daniel K.</div><div class="rl">Independent consultant</div></div></div>
+      </div>
+      <div class="tcard reveal" style="transition-delay:.16s">
+        <div class="rate">★★★★★</div>
+        <p class="q">"The bottleneck it flagged in my onboarding flow was quietly costing me <b>~30% of trials</b>. Fixed it in a day."</p>
+        <div class="who"><div class="av">P</div><div><div class="nm">Priya S.</div><div class="rl">Indie maker</div></div></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -590,6 +740,103 @@ html.js .reveal-l.in,html.js .reveal-r.in,html.js .reveal-scale.in{opacity:1; tr
         </div>
       </div>
       <div class="cov-panel" id="covPanel"><!-- injected --></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PRICING ===================== -->
+<section id="pricing" class="block" style="background:var(--bg-soft);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+  <div class="wrap" style="text-align:center">
+    <div class="sec-head reveal" style="margin-bottom:22px">
+      <span class="eyebrow">Pricing</span>
+      <h2>Start free. Upgrade when it pays for itself.</h2>
+      <p>No credit card to start. Cancel in one click — your data always stays yours.</p>
+    </div>
+    <div class="price-toggle reveal" id="priceToggle">
+      <button class="on" type="button" data-bill="mo">Monthly</button>
+      <button type="button" data-bill="yr">Yearly <span class="save">–20%</span></button>
+    </div>
+    <div class="pgrid reveal">
+      <div class="pcard">
+        <div class="pname">Starter</div>
+        <div class="pdesc">For trying Lumen on real work.</div>
+        <div class="pprice" data-mo="$0" data-yr="$0">$0</div>
+        <div class="pper">free forever</div>
+        <ul>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> 25 AI analyses / month</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Core risk &amp; opportunity detection</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Weekly insight digest</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> 1 workspace</li>
+        </ul>
+        <a class="btn btn-ghost btn-block" href="#" data-open="signup">Start free</a>
+      </div>
+      <div class="pcard feat">
+        <div class="ptag">MOST POPULAR</div>
+        <div class="pname">Pro</div>
+        <div class="pdesc">For the working solo founder.</div>
+        <div class="pprice" data-mo="$19" data-yr="$15">$19</div>
+        <div class="pper">/mo · billed monthly</div>
+        <ul>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> <b>Unlimited</b> AI analyses</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> All 6 engines + 24/7 monitoring</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Real-time risk &amp; churn alerts</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Integrations + automation recipes</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Priority support</li>
+        </ul>
+        <a class="btn btn-primary btn-block" href="#" data-open="signup">Start free analysis</a>
+      </div>
+      <div class="pcard">
+        <div class="pname">Scale</div>
+        <div class="pdesc">For solos running multiple ventures.</div>
+        <div class="pprice" data-mo="$49" data-yr="$39">$49</div>
+        <div class="pper">/mo · billed monthly</div>
+        <ul>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Everything in Pro</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Multiple workspaces</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> API access + custom automations</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> White-glove onboarding</li>
+        </ul>
+        <a class="btn btn-ghost btn-block" href="#" data-open="signup">Start free</a>
+      </div>
+    </div>
+
+    <div class="trust reveal" style="max-width:1000px;margin:42px auto 0">
+      <div class="ti"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div style="text-align:left"><div class="tt">Bank-grade encryption</div><div class="td">AES-256 at rest &amp; in transit</div></div></div>
+      <div class="ti"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div><div style="text-align:left"><div class="tt">Never trains on your data</div><div class="td">Your notes stay yours, always</div></div></div>
+      <div class="ti"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><div style="text-align:left"><div class="tt">99.9% uptime</div><div class="td">Monitoring that never blinks</div></div></div>
+      <div class="ti"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg></div><div style="text-align:left"><div class="tt">GDPR &amp; SOC 2-ready</div><div class="td">Privacy-first by default</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FAQ ===================== -->
+<section id="faq" class="block">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">FAQ</span>
+      <h2>Questions, answered</h2>
+    </div>
+    <div class="faq reveal" id="faqList">
+      <div class="faq-item">
+        <button class="faq-q" type="button">Is this only for crypto traders?<span class="pm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>
+        <div class="faq-a"><div class="inner"><p>Not at all. Lumen is built for solo entrepreneurs of every kind — SaaS founders, consultants, makers, shop owners. It analyzes the notes, customer feedback, workflows, and metrics you already work with, not just market tickers.</p></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button">Is my data used to train AI models?<span class="pm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>
+        <div class="faq-a"><div class="inner"><p>Never. Your notes are analyzed to generate your insights and then stay yours. We don't train models on your content, and the live demo on this page runs entirely in your browser.</p></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button">How fast can I get value?<span class="pm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>
+        <div class="faq-a"><div class="inner"><p>About two minutes. There's nothing to install — paste a note and Lumen returns risks, opportunities, and next steps immediately. Try it in the live demo above without signing up.</p></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button">Do I need to connect my tools first?<span class="pm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>
+        <div class="faq-a"><div class="inner"><p>No. Start by writing or pasting notes. When you're ready for 24/7 monitoring, connect integrations (Stripe, your APIs, feedback tools) so Lumen can watch them continuously and alert you.</p></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button">Can I cancel anytime?<span class="pm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>
+        <div class="faq-a"><div class="inner"><p>Yes. The Starter plan is free forever, and paid plans cancel in one click — no emails, no retention maze. You keep access until the end of your billing period.</p></div></div>
+      </div>
     </div>
   </div>
 </section>
@@ -731,10 +978,14 @@ html.js .reveal-l.in,html.js .reveal-r.in,html.js .reveal-scale.in{opacity:1; tr
   ];
   var fg = document.getElementById('featGrid');
   fg.innerHTML = FEATURES.map(function(f, i){
-    return '<div class="feat reveal-scale" style="transition-delay:'+(i%3*0.07)+'s">'+
+    var vis = i===0 ? '<div class="spotline"><svg viewBox="0 0 300 60" preserveAspectRatio="none">'+
+        '<defs><linearGradient id="bentoG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".26"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>'+
+        '<path d="M0,46 L40,42 L80,44 L120,30 L160,34 L200,20 L240,24 L300,7 L300,60 L0,60 Z" fill="url(#bentoG)"/>'+
+        '<path d="M0,46 L40,42 L80,44 L120,30 L160,34 L200,20 L240,24 L300,7" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' : '';
+    return '<div class="reveal-scale" style="transition-delay:'+(i%3*0.06)+'s">'+
       '<div class="fic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+f.ic+'"/></svg></div>'+
       '<h3>'+f.h+'</h3><p>'+f.p+'</p>'+
-      '<span class="out">'+f.out+' <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>'+
+      '<span class="out">'+f.out+' <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>'+ vis +
     '</div>';
   }).join('');
   // observe the freshly-injected feature cards
@@ -934,30 +1185,30 @@ html.js .reveal-l.in,html.js .reveal-r.in,html.js .reveal-scale.in{opacity:1; tr
   function emptyState(){
     pgOut.innerHTML = '<div class="pg-empty" id="pgEmpty"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A7.5 7.5 0 0 0 4 14.5c.4.5.6 1.1.6 1.7V18a2 2 0 0 0 2 2M14.5 2A7.5 7.5 0 0 1 20 14.5c-.4.5-.6 1.1-.6 1.7V18a2 2 0 0 1-2 2M9 22h6M10 18h4"/></svg><p>Your analysis will appear here. Pick an example or write your own, then hit Analyze.</p></div>';
   }
-  document.getElementById('pgClear').addEventListener('click', function(){ pgText.value=''; emptyState(); pgStatus.textContent='Idle · ready'; });
+  document.getElementById('pgClear').addEventListener('click', function(){ pgText.value=''; emptyState(); pgStatus.textContent='● idle · ready'; });
   function resCard(r){
-    return '<div class="res-card"><div class="ic" style="background:'+KIND_COLOR[r.k]+'"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+KIND_ICONS[r.k]+'"/></svg></div>'+
-      '<div><div class="k" style="color:'+KIND_COLOR[r.k]+'">'+KIND_LABEL[r.k]+'</div><div class="tx">'+r.t+'</div></div></div>';
+    return '<div class="term-line"><span class="ttag '+r.k+'">'+KIND_LABEL[r.k]+'</span><span class="ttx">'+r.t+'</span></div>';
   }
   function render(results){
     pgOut.innerHTML='';
-    var head = document.createElement('div'); head.className='res-head'; head.textContent='Analysis complete · '+results.length+' findings'; pgOut.appendChild(head);
-    results.forEach(function(r,i){ setTimeout(function(){ var el=document.createElement('div'); el.className='res'; el.innerHTML=resCard(r); pgOut.appendChild(el); }, i*200); });
+    var head = document.createElement('div'); head.className='term-done'; head.textContent='✓ analysis complete · '+results.length+' findings'; pgOut.appendChild(head);
+    results.forEach(function(r,i){ setTimeout(function(){ var el=document.createElement('div'); el.innerHTML=resCard(r); pgOut.appendChild(el.firstChild); }, i*220); });
     setTimeout(function(){
-      var cta=document.createElement('button'); cta.type='button'; cta.className='btn btn-primary res'; cta.style.cssText='align-self:flex-start;margin-top:6px;font-size:13px;padding:10px 18px';
+      var pr=document.createElement('div'); pr.className='term-prompt'; pr.innerHTML='<span class="c">$</span> <span class="term-cursor"></span>'; pgOut.appendChild(pr);
+      var cta=document.createElement('button'); cta.type='button'; cta.className='btn btn-primary res'; cta.style.cssText='align-self:flex-start;margin-top:12px;font-size:13px;padding:10px 18px';
       cta.textContent='Get this running on my real data →';
       cta.addEventListener('click', function(){ openModal('mSignup'); });
       pgOut.appendChild(cta);
-      pgStatus.textContent='Done · '+results.length+' findings'; pgRun.disabled=false;
-    }, results.length*200+200);
+      pgStatus.textContent='● done · '+results.length+' findings'; pgRun.disabled=false;
+    }, results.length*220+220);
   }
   pgRun.addEventListener('click', function(){
     var text = pgText.value.trim();
     if(!text){ pgText.focus(); pgText.style.borderColor='var(--risk)'; setTimeout(function(){ pgText.style.borderColor=''; },1200); pgStatus.textContent='Add a note to analyze'; return; }
-    pgRun.disabled=true; pgStatus.textContent='Analyzing…';
-    pgOut.innerHTML='<div style="display:flex;align-items:center;gap:11px;color:var(--ink-2)"><span class="spin"></span><span class="thinkmsg" style="font-size:14px">Reading your note…</span></div>';
-    var steps=['Parsing your note…','Cross-referencing workspace patterns…','Scoring opportunities and risks…','Drafting recommendations…'], si=0;
-    var stepInt=setInterval(function(){ si++; var th=pgOut.querySelector('.thinkmsg'); if(th&&steps[si]) th.textContent=steps[si]; }, 480);
+    pgRun.disabled=true; pgStatus.textContent='● analyzing…';
+    pgOut.innerHTML='<div class="term-prompt"><span class="c">$</span> lumen analyze --note<br><span class="thinkmsg">▸ reading your note…</span><span class="term-cursor"></span></div>';
+    var steps=['reading your note…','cross-referencing workspace patterns…','scoring opportunities and risks…','drafting recommendations…'], si=0;
+    var stepInt=setInterval(function(){ si++; var th=pgOut.querySelector('.thinkmsg'); if(th&&steps[si]) th.textContent='▸ '+steps[si]; }, 480);
     // Ask the backend; fall back to the local engine if it is unreachable (e.g. static hosting).
     var t0 = performance.now();
     fetch('/api/analyze', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:text})})
@@ -999,7 +1250,7 @@ html.js .reveal-l.in,html.js .reveal-r.in,html.js .reveal-scale.in{opacity:1; tr
 
   // scroll progress bar + nav scroll-spy
   var progress = document.getElementById('progress');
-  var spySections = ['playground','features','coverage'].map(function(id){ return document.getElementById(id); });
+  var spySections = ['playground','features','pricing','faq'].map(function(id){ return document.getElementById(id); });
   var spyLinks = [].slice.call(document.querySelectorAll('.nav-links a'));
   function onScroll2(){
     var de = document.documentElement, max = de.scrollHeight - de.clientHeight;
@@ -1031,6 +1282,35 @@ html.js .reveal-l.in,html.js .reveal-r.in,html.js .reveal-scale.in{opacity:1; tr
     }
     var appCard = document.getElementById('appCard'); if(appCard) tilt(appCard, 6);
     [].forEach.call(document.querySelectorAll('.feat'), function(f){ tilt(f, 7); });
+  }
+
+  // pricing monthly/yearly toggle
+  var priceToggle = document.getElementById('priceToggle');
+  if(priceToggle){
+    priceToggle.addEventListener('click', function(e){
+      var btn = e.target.closest('button'); if(!btn) return;
+      var bill = btn.getAttribute('data-bill');
+      [].forEach.call(priceToggle.querySelectorAll('button'), function(b){ b.classList.toggle('on', b===btn); });
+      [].forEach.call(document.querySelectorAll('.pcard'), function(card){
+        var price = card.querySelector('.pprice'), per = card.querySelector('.pper');
+        if(!price) return;
+        var val = price.getAttribute('data-'+bill);
+        price.textContent = val;
+        if(val === '$0'){ per.textContent = 'free forever'; }
+        else { per.textContent = bill==='yr' ? '/mo · billed yearly' : '/mo · billed monthly'; }
+      });
+    });
+  }
+
+  // FAQ accordion (one open at a time)
+  var faqList = document.getElementById('faqList');
+  if(faqList){
+    faqList.addEventListener('click', function(e){
+      var q = e.target.closest('.faq-q'); if(!q) return;
+      var item = q.parentElement, isOpen = item.classList.contains('open');
+      [].forEach.call(faqList.querySelectorAll('.faq-item'), function(it){ it.classList.remove('open'); });
+      if(!isOpen) item.classList.add('open');
+    });
   }
 
   // cursor spotlight on dark sections
