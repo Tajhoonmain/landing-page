@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lumen — 24/7 Live Analysis Notepad for Solo Entrepreneurs</title>
+
+<!-- Tailwind (Play CDN) — swap for your build pipeline in production -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Type system: Playfair Display (editorial serif) · Syne (heavyweight geometric sans) · Space Mono (data/UI) · Inter (body) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,600;1,800&family=Syne:wght@600;700;800&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script>
+  // ---- Design tokens wired into Tailwind ----
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          blast: '#FF3A1A',   // Primary Blast — safety orange
+          blastDk: '#C92A12', // shaded orange for 3D side planes
+          ink:   '#000000',   // Base Dark — jet black
+          paper: '#FFFFFF',   // Base Light — clinical white
+          mist:  '#F5F5F5',   // architectural gray
+          smoke: '#8A8A8A',   // caption gray
+          coal:  '#0A0A0A',   // near-black depth
+        },
+        fontFamily: {
+          serif: ['"Playfair Display"', 'serif'],
+          sans:  ['Syne', 'system-ui', 'sans-serif'],
+          body:  ['Inter', 'system-ui', 'sans-serif'],
+          mono:  ['"Space Mono"', 'monospace'],
+        },
+      },
+    },
+  };
+</script>
+
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background: #FFFFFF; color: #000; -webkit-font-smoothing: antialiased; }
+  ::selection { background: #FF3A1A; color: #fff; }
+
+  /* Utility face defaults for tags / nav / data */
+  .u-mono { font-family: 'Space Mono', monospace; letter-spacing: .18em; text-transform: uppercase; }
+
+  /* --- Geometric masks (Section D & F) --- */
+  .mask-trapezoid { clip-path: polygon(0 0, 100% 7%, 100% 100%, 0 93%); }
+  .mask-crop      { clip-path: polygon(8% 0, 100% 0, 100% 100%, 0 100%); }
+
+  /* --- Scroll reveals: smoother expo-out, elements feel anchored until in view --- */
+  .reveal   { opacity: 0; transform: translateY(34px); transition: opacity 1s cubic-bezier(.16,1,.3,1), transform 1s cubic-bezier(.16,1,.3,1); }
+  .reveal.in{ opacity: 1; transform: none; }
+  /* Headlines wipe up from a hard baseline mask */
+  .wipe   { clip-path: inset(0 0 102% 0); transition: clip-path 1.1s cubic-bezier(.16,1,.3,1); }
+  .wipe.in{ clip-path: inset(0 0 -2% 0); }
+
+  /* Animated nav underline */
+  .nav-ul { position: relative; }
+  .nav-ul::after { content:''; position:absolute; left:0; right:100%; bottom:-6px; height:1.5px; background:#FF3A1A; transition: right .35s cubic-bezier(.16,1,.3,1); }
+  .nav-ul:hover::after { right:0; }
+
+  /* Scrolled nav backing (self-contained, not JIT-dependent) */
+  .nav-solid { background: rgba(255,255,255,.9); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid rgba(0,0,0,.08); box-shadow: 0 8px 30px rgba(0,0,0,.05); }
+
+  /* --- Signature: the live notepad sways gently; a pulse scans across it --- */
+  @keyframes sway { 0%,100%{ transform: rotate(-1deg);} 50%{ transform: rotate(1deg);} }
+  .sway { transform-origin: 50% 5%; animation: sway 7s ease-in-out infinite; }
+  @keyframes dash { to { stroke-dashoffset: -28; } }
+  .wave { stroke-dasharray: 5 9; animation: dash 1.1s linear infinite; }
+  @keyframes blink { 0%,49%{ opacity:1 } 50%,100%{ opacity:0 } }
+  .cursor { animation: blink 1.1s steps(1) infinite; }
+  @keyframes ping { 0%{ transform:scale(1); opacity:.7 } 70%,100%{ transform:scale(2.6); opacity:0 } }
+  .ping { animation: ping 1.8s cubic-bezier(0,0,.2,1) infinite; }
+
+  /* Stacked card slide/layer transition (Section D) */
+  .deck-card { transition: transform .35s cubic-bezier(.16,1,.3,1), background-color .25s, color .25s, box-shadow .35s; }
+  .deck-card[aria-expanded="true"] { transform: translateX(10px); box-shadow: 14px 14px 0 #000; }
+  .deck-card:not([aria-expanded="true"]):hover { transform: translateX(4px); }
+
+  /* ---------- Interactive layer: playground · modal · demo · toast ---------- */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes fadeUp { from { opacity:0; transform: translateY(12px);} to { opacity:1; transform:none; } }
+  .spin { width:18px; height:18px; border:2px solid rgba(0,0,0,.18); border-top-color:#FF3A1A; border-radius:50%; animation: spin .7s linear infinite; }
+  .res { animation: fadeUp .5s cubic-bezier(.16,1,.3,1) both; }
+
+  .modal { position:fixed; inset:0; z-index:80; display:flex; align-items:center; justify-content:center; padding:24px; visibility:hidden; opacity:0; transition: opacity .3s; }
+  .modal.open { visibility:visible; opacity:1; }
+  .modal .scrim { position:absolute; inset:0; background:rgba(10,10,10,.6); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); }
+  .modal .box { position:relative; width:100%; transform: translateY(16px) scale(.99); transition: transform .45s cubic-bezier(.16,1,.3,1); }
+  .modal.open .box { transform:none; }
+
+  .scene { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:40px; opacity:0; transition: opacity .55s cubic-bezier(.16,1,.3,1); pointer-events:none; }
+  .scene.show { opacity:1; }
+
+  .toasts { position:fixed; right:24px; bottom:24px; z-index:90; display:flex; flex-direction:column; gap:10px; pointer-events:none; }
+  .toast { transform: translateX(130%); transition: transform .5s cubic-bezier(.16,1,.3,1); pointer-events:auto; }
+  .toast.show { transform:none; }
+  body.lock { overflow:hidden; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    .reveal { opacity: 1; transform: none; } .wipe { clip-path: none; }
+  }
+</style>
+</head>
+
+<body class="font-body text-ink bg-paper antialiased">
+
+<!-- ============================ A · NAVIGATION (fixed) ============================ -->
+<header id="nav" class="fixed top-0 inset-x-0 z-50 transition-all duration-300">
+  <div class="max-w-[1280px] mx-auto px-6 lg:px-10 flex items-center justify-between h-20">
+    <!-- Left: abstract waveform line-art logo (live signal) -->
+    <a href="#top" class="flex items-center gap-3 group">
+      <svg width="34" height="30" viewBox="0 0 36 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
+        <path d="M2 12h5l3-8 6 16 3-8h3l2 4h5"/>
+      </svg>
+      <span class="font-sans font-800 text-[19px] tracking-tight leading-none">LUMEN<span class="text-blast">.</span></span>
+    </a>
+
+    <!-- Center: text-only nav, wide letter-spacing, animated underline -->
+    <nav class="hidden md:flex items-center gap-10 u-mono text-[11px] text-ink/80">
+      <a href="#features" class="nav-ul hover:text-ink transition-colors duration-200">Features</a>
+      <a href="#mission"  class="nav-ul hover:text-ink transition-colors duration-200">Why Lumen</a>
+      <a href="#coverage" class="nav-ul hover:text-ink transition-colors duration-200">What it watches</a>
+    </nav>
+
+    <!-- Right: solid black pill, inverts on hover -->
+    <a href="#start" data-open="signup"
+       class="u-mono text-[11px] bg-ink text-paper border-2 border-ink px-6 py-3 rounded-full
+              hover:bg-paper hover:text-ink transition-all duration-200">
+      Start free
+    </a>
+  </div>
+</header>
+
+<!-- ============================ B · HERO ("The Visual Anchor") ============================ -->
+<section id="top" class="relative overflow-hidden pt-28 pb-16 lg:pt-36 lg:pb-24">
+  <div class="max-w-[1280px] mx-auto px-6 lg:px-10 relative">
+
+    <!-- Layered headline: serif italic + heavyweight sans -->
+    <div class="text-center relative z-10">
+      <p class="u-mono text-[11px] text-smoke mb-6 reveal">24/7 live business analysis · Built for solo founders</p>
+      <h1 class="leading-[0.82] tracking-tight">
+        <span class="block wipe font-serif italic font-800 text-[20vw] lg:text-[15rem] text-ink">Live</span>
+        <span class="block wipe font-sans font-800 text-[15vw] lg:text-[11.5rem] text-blast -mt-2 lg:-mt-6" style="transition-delay:.12s">ANALYSIS</span>
+      </h1>
+      <p class="font-body text-lg text-ink/70 max-w-xl mx-auto mt-7 reveal" style="transition-delay:.2s">
+        Your AI business analyst, working around the clock inside one notepad — turning the notes you already take into insights, opportunities, and risks the moment you write them.
+      </p>
+    </div>
+
+    <!-- Central asset: live notepad + floating proof points -->
+    <div class="relative mt-6 lg:-mt-4 flex justify-center">
+
+      <!-- 24/7 LIVE badge -->
+      <div class="absolute left-1/2 -translate-x-1/2 top-0 z-20 reveal">
+        <span class="inline-flex items-center gap-2 u-mono text-[10px] bg-ink text-paper px-4 py-2 rounded-full">
+          <span class="relative flex h-2 w-2"><span class="ping absolute inline-flex h-full w-full rounded-full bg-blast"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-blast"></span></span>
+          24/7 · Live
+        </span>
+      </div>
+
+      <!-- Floating proof · left -->
+      <div class="hidden lg:flex flex-col items-end absolute left-2 top-28 reveal">
+        <span class="font-serif font-900 text-5xl leading-none" data-count="10000" data-suffix="+">0</span>
+        <span class="u-mono text-[10px] text-smoke mt-2 text-right">Insights<br>generated</span>
+      </div>
+      <!-- Floating proof · right top -->
+      <div class="hidden lg:block absolute right-4 top-20 text-left reveal" style="transition-delay:.1s">
+        <span class="font-serif font-900 text-5xl leading-none" data-count="98" data-suffix="%">0</span>
+        <span class="block u-mono text-[10px] text-smoke mt-2">Detection accuracy</span>
+      </div>
+      <!-- Floating proof · right lower -->
+      <div class="hidden lg:block absolute right-10 bottom-10 text-left reveal" style="transition-delay:.2s">
+        <span class="font-serif font-900 text-5xl leading-none" data-count="500" data-suffix="+">0</span>
+        <span class="block u-mono text-[10px] text-smoke mt-2">Solo founders</span>
+      </div>
+
+      <!-- ===== SIGNATURE SVG: live analysis notepad ===== -->
+      <svg viewBox="0 0 520 620" class="w-[300px] sm:w-[360px] lg:w-[430px] h-auto" role="img" aria-label="A notepad being analyzed in real time">
+        <defs>
+          <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000" flood-opacity="0.12"/>
+          </filter>
+          <clipPath id="scan"><rect x="138" y="298" width="264" height="48"/></clipPath>
+        </defs>
+
+        <g class="sway">
+          <!-- Pad -->
+          <rect x="120" y="120" width="300" height="400" rx="6" fill="#fff" stroke="#000" stroke-width="2.5" filter="url(#soft)"/>
+
+          <!-- Spiral binding -->
+          <g stroke="#000" stroke-width="3" fill="#fff">
+            <circle cx="150" cy="120" r="6"/><circle cx="180" cy="120" r="6"/><circle cx="210" cy="120" r="6"/>
+            <circle cx="240" cy="120" r="6"/><circle cx="270" cy="120" r="6"/><circle cx="300" cy="120" r="6"/>
+            <circle cx="330" cy="120" r="6"/><circle cx="360" cy="120" r="6"/><circle cx="390" cy="120" r="6"/>
+          </g>
+
+          <!-- Left margin line -->
+          <line x1="158" y1="140" x2="158" y2="502" stroke="#FF3A1A" stroke-width="2"/>
+          <!-- Ruled lines -->
+          <g stroke="#000" stroke-opacity=".1" stroke-width="1.5">
+            <line x1="138" y1="160" x2="402" y2="160"/><line x1="138" y1="190" x2="402" y2="190"/>
+            <line x1="138" y1="220" x2="402" y2="220"/><line x1="138" y1="250" x2="402" y2="250"/>
+            <line x1="138" y1="280" x2="402" y2="280"/><line x1="138" y1="370" x2="402" y2="370"/>
+            <line x1="138" y1="400" x2="402" y2="400"/><line x1="138" y1="430" x2="402" y2="430"/>
+          </g>
+          <!-- Hand-noted strokes -->
+          <g stroke="#000" stroke-opacity=".22" stroke-width="5" stroke-linecap="round">
+            <line x1="176" y1="178" x2="330" y2="178"/>
+            <line x1="176" y1="208" x2="372" y2="208"/>
+            <line x1="176" y1="238" x2="288" y2="238"/>
+          </g>
+
+          <!-- Live pulse window -->
+          <rect x="138" y="298" width="264" height="48" fill="#FFF4F1"/>
+          <g clip-path="url(#scan)">
+            <path class="wave" d="M138 322 L168 322 L180 304 L196 340 L210 314 L228 322 L402 322"
+                  fill="none" stroke="#FF3A1A" stroke-width="2.5" stroke-linecap="round"/>
+            <circle r="4.5" fill="#FF3A1A">
+              <animateMotion dur="3s" repeatCount="indefinite"
+                path="M138 322 L168 322 L180 304 L196 340 L210 314 L228 322 L402 322"/>
+            </circle>
+          </g>
+          <rect class="cursor" x="398" y="312" width="3" height="20" fill="#000"/>
+
+          <!-- Slanted brand band -->
+          <g transform="rotate(-8 270 472)">
+            <rect x="172" y="456" width="196" height="32" fill="#000"/>
+            <text x="270" y="478" text-anchor="middle" fill="#FF3A1A" font-family="Syne, sans-serif" font-weight="800" font-size="20" letter-spacing="3">LUMEN</text>
+          </g>
+          <!-- Corner accents -->
+          <g fill="#000"><rect x="120" y="120" width="13" height="13"/><rect x="407" y="120" width="13" height="13"/><rect x="120" y="507" width="13" height="13"/><rect x="407" y="507" width="13" height="13"/></g>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Hero CTA row -->
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mt-10 reveal">
+      <a href="#start" data-open="signup" class="u-mono text-[12px] bg-blast text-paper border-2 border-blast px-8 py-4 rounded-full
+                hover:bg-ink hover:border-ink transition-all duration-200">Start free analysis</a>
+      <a href="#features" class="u-mono text-[12px] bg-paper text-ink border-2 border-ink px-8 py-4 rounded-full
+                hover:bg-ink hover:text-paper transition-all duration-200">See what it does</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ B2 · LIVE PLAYGROUND ============================ -->
+<section id="playground" class="max-w-[1280px] mx-auto px-6 lg:px-10 pt-8 pb-24 lg:pt-12 lg:pb-32">
+  <div class="flex items-end justify-between flex-wrap gap-6 mb-10">
+    <h2 class="font-sans font-800 text-4xl lg:text-6xl tracking-tight leading-none reveal">Try it live.</h2>
+    <p class="u-mono text-[11px] text-smoke max-w-sm reveal">Drop in a real business note and watch the analysis engine work. No signup — it runs right here in your browser.</p>
+  </div>
+
+  <div class="reveal border-2 border-ink rounded-2xl overflow-hidden bg-paper">
+    <!-- header bar -->
+    <div class="flex items-center gap-3 px-5 py-3 border-b-2 border-ink bg-mist">
+      <span class="relative flex h-2.5 w-2.5"><span class="ping absolute inline-flex h-full w-full rounded-full bg-blast"></span><span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-blast"></span></span>
+      <span class="u-mono text-[11px]">Lumen · live analysis engine</span>
+      <span id="pgStatus" class="u-mono text-[10px] text-smoke ml-auto">Idle · ready</span>
+    </div>
+
+    <div class="grid lg:grid-cols-2">
+      <!-- input -->
+      <div class="p-6 lg:p-8 border-b-2 lg:border-b-0 lg:border-r-2 border-ink flex flex-col">
+        <label for="pgText" class="u-mono text-[10px] text-smoke mb-3">Your business note</label>
+        <textarea id="pgText" rows="5"
+          class="w-full bg-mist border-2 border-ink rounded-lg p-4 font-body text-[15px] leading-relaxed text-ink resize-none focus:outline-none focus:border-blast transition-colors duration-200"
+          placeholder="e.g. Churn jumped last month. Most cancellations happen right after the free trial ends, and support tickets about pricing are up."></textarea>
+        <div id="pgChips" class="flex flex-wrap gap-2 mt-4">
+          <button class="chip u-mono text-[10px] border border-ink/30 bg-mist text-ink/75 px-3 py-2 rounded-full hover:border-blast hover:text-blast transition-colors duration-200">Trial users are not converting to paid</button>
+          <button class="chip u-mono text-[10px] border border-ink/30 bg-mist text-ink/75 px-3 py-2 rounded-full hover:border-blast hover:text-blast transition-colors duration-200">My checkout API is timing out at peak hours</button>
+          <button class="chip u-mono text-[10px] border border-ink/30 bg-mist text-ink/75 px-3 py-2 rounded-full hover:border-blast hover:text-blast transition-colors duration-200">I spend hours every week tagging customer feedback</button>
+          <button class="chip u-mono text-[10px] border border-ink/30 bg-mist text-ink/75 px-3 py-2 rounded-full hover:border-blast hover:text-blast transition-colors duration-200">Revenue is flat but traffic keeps growing</button>
+        </div>
+        <div class="flex flex-wrap gap-3 mt-6">
+          <button id="pgRun" class="u-mono text-[11px] bg-blast text-paper border-2 border-blast px-7 py-3 rounded-full hover:bg-ink hover:border-ink transition-all duration-200">Analyze with AI</button>
+          <button id="pgClear" class="u-mono text-[11px] bg-paper text-ink border-2 border-ink px-6 py-3 rounded-full hover:bg-ink hover:text-paper transition-all duration-200">Clear</button>
+        </div>
+        <p class="u-mono text-[9px] text-smoke mt-5">Runs locally · no data leaves this page</p>
+      </div>
+
+      <!-- output -->
+      <div id="pgOut" class="p-6 lg:p-8 flex flex-col gap-3 min-h-[340px]">
+        <div id="pgEmpty" class="flex-1 flex flex-col items-center justify-center text-center gap-4 text-smoke">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9.5 2A7.5 7.5 0 0 0 4 14.5c.4.5.6 1.1.6 1.7V18a2 2 0 0 0 2 2M14.5 2A7.5 7.5 0 0 1 20 14.5c-.4.5-.6 1.1-.6 1.7V18a2 2 0 0 1-2 2M9 22h6M10 18h4"/></svg>
+          <p class="font-body text-sm max-w-[26ch]">Your analysis will appear here. Pick an example or write your own, then hit Analyze.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ C · FULL-BLEED STATEMENT ============================ -->
+<section id="mission" class="bg-blast text-paper">
+  <div class="max-w-[1080px] mx-auto px-6 py-32 lg:py-48 text-center">
+    <p class="u-mono text-[11px] text-paper/70 mb-10 reveal">[ Why Lumen ]</p>
+    <h2 class="font-serif font-700 text-4xl sm:text-6xl lg:text-7xl leading-[1.05] reveal">
+      Your notes already hold
+      <span class="italic">the answers.</span>
+      Lumen reads them the moment you write.
+    </h2>
+    <p class="font-body text-paper/85 max-w-xl mx-auto mt-10 text-lg reveal" style="transition-delay:.1s">
+      Stop ending the week wondering what the data was trying to tell you. A tireless analyst reviews everything as it happens — and tells you what to do next.
+    </p>
+  </div>
+</section>
+
+<!-- ============================ D · FEATURES (Stacked deck + geometric mask) ============================ -->
+<section id="features" class="max-w-[1280px] mx-auto px-6 lg:px-10 py-28 lg:py-36">
+  <div class="flex items-end justify-between flex-wrap gap-6 mb-16">
+    <h2 class="font-sans font-800 text-4xl lg:text-6xl tracking-tight leading-none reveal">
+      Six engines,<br>always running.
+    </h2>
+    <p class="u-mono text-[11px] text-smoke max-w-xs reveal">Everything works continuously so nothing in your business goes unnoticed. Select an engine to expand it.</p>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
+
+    <!-- LEFT: interactive numbered deck -->
+    <div id="deck" class="flex flex-col gap-4">
+
+      <!-- Card 01 (active by default) -->
+      <button class="deck-card text-left border-2 border-ink rounded-xl p-6 bg-ink text-paper" data-deck="0" aria-expanded="true">
+        <div class="flex items-center gap-5">
+          <span class="u-mono text-sm shrink-0 w-10">01</span>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="shrink-0"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M12 7v5l3 2"/></svg>
+          <span class="font-sans font-700 text-2xl tracking-tight flex-1">Real-time analysis</span>
+          <span class="deck-plus u-mono text-xl">–</span>
+        </div>
+        <div class="deck-body grid grid-rows-[1fr] transition-all duration-500">
+          <p class="overflow-hidden font-body text-sm text-paper/75 pl-[60px] pt-4 leading-relaxed">
+            Lumen continuously reads your notes, workflows, and activity — surfacing what changed and what it means the moment it happens.
+          </p>
+        </div>
+      </button>
+
+      <!-- Card 02 -->
+      <button class="deck-card text-left border-2 border-ink rounded-xl p-6 bg-paper text-ink" data-deck="1" aria-expanded="false">
+        <div class="flex items-center gap-5">
+          <span class="u-mono text-sm shrink-0 w-10">02</span>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="shrink-0"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>
+          <span class="font-sans font-700 text-2xl tracking-tight flex-1">Opportunity detection</span>
+          <span class="deck-plus u-mono text-xl">+</span>
+        </div>
+        <div class="deck-body grid grid-rows-[0fr] transition-all duration-500">
+          <p class="overflow-hidden font-body text-sm text-ink/70 pl-[60px] leading-relaxed">
+            Spots growth openings and quiet inefficiencies hiding in your data — before they cost you revenue.
+          </p>
+        </div>
+      </button>
+
+      <!-- Card 03 -->
+      <button class="deck-card text-left border-2 border-ink rounded-xl p-6 bg-paper text-ink" data-deck="2" aria-expanded="false">
+        <div class="flex items-center gap-5">
+          <span class="u-mono text-sm shrink-0 w-10">03</span>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="shrink-0"><path d="M12 2v6M12 16v6M4.9 4.9l4.2 4.2M14.9 14.9l4.2 4.2M2 12h6M16 12h6"/></svg>
+          <span class="font-sans font-700 text-2xl tracking-tight flex-1">Workflow optimization</span>
+          <span class="deck-plus u-mono text-xl">+</span>
+        </div>
+        <div class="deck-body grid grid-rows-[0fr] transition-all duration-500">
+          <p class="overflow-hidden font-body text-sm text-ink/70 pl-[60px] leading-relaxed">
+            Pinpoints the exact step where work stalls and recommends fixes you can apply in one click.
+          </p>
+        </div>
+      </button>
+
+      <!-- Card 04 -->
+      <button class="deck-card text-left border-2 border-ink rounded-xl p-6 bg-paper text-ink" data-deck="3" aria-expanded="false">
+        <div class="flex items-center gap-5">
+          <span class="u-mono text-sm shrink-0 w-10">04</span>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="shrink-0"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          <span class="font-sans font-700 text-2xl tracking-tight flex-1">System monitoring</span>
+          <span class="deck-plus u-mono text-xl">+</span>
+        </div>
+        <div class="deck-body grid grid-rows-[0fr] transition-all duration-500">
+          <p class="overflow-hidden font-body text-sm text-ink/70 pl-[60px] leading-relaxed">
+            Tracks your integrations, performance, and automations in real time — so a silent failure never blindsides you.
+          </p>
+        </div>
+      </button>
+
+      <!-- Card 05 -->
+      <button class="deck-card text-left border-2 border-ink rounded-xl p-6 bg-paper text-ink" data-deck="4" aria-expanded="false">
+        <div class="flex items-center gap-5">
+          <span class="u-mono text-sm shrink-0 w-10">05</span>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="shrink-0"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1h6c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>
+          <span class="font-sans font-700 text-2xl tracking-tight flex-1">Decision support</span>
+          <span class="deck-plus u-mono text-xl">+</span>
+        </div>
+        <div class="deck-body grid grid-rows-[0fr] transition-all duration-500">
+          <p class="overflow-hidden font-body text-sm text-ink/70 pl-[60px] leading-relaxed">
+            Clear recommendations grounded in patterns across your whole business — not generic advice, but what fits your numbers.
+          </p>
+        </div>
+      </button>
+
+      <!-- Card 06 -->
+      <button class="deck-card text-left border-2 border-ink rounded-xl p-6 bg-paper text-ink" data-deck="5" aria-expanded="false">
+        <div class="flex items-center gap-5">
+          <span class="u-mono text-sm shrink-0 w-10">06</span>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="shrink-0"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13l2 2 4-4"/></svg>
+          <span class="font-sans font-700 text-2xl tracking-tight flex-1">Automated insights</span>
+          <span class="deck-plus u-mono text-xl">+</span>
+        </div>
+        <div class="deck-body grid grid-rows-[0fr] transition-all duration-500">
+          <p class="overflow-hidden font-body text-sm text-ink/70 pl-[60px] leading-relaxed">
+            Actionable summaries delivered to you — instead of evenings spent reviewing dashboards by hand.
+          </p>
+        </div>
+      </button>
+    </div>
+
+    <!-- RIGHT: live-notepad visual inside an asymmetric geometric mask -->
+    <div class="reveal lg:sticky lg:top-28">
+      <div class="mask-trapezoid bg-mist border-2 border-ink overflow-hidden aspect-[4/5] relative">
+        <svg viewBox="0 0 400 500" class="w-full h-full" preserveAspectRatio="xMidYMid slice" aria-label="Live insight stream placeholder">
+          <rect width="400" height="500" fill="#F5F5F5"/>
+          <!-- faint ruled background -->
+          <g stroke="#000" stroke-opacity=".06" stroke-width="1.5">
+            <line x1="40" y1="90" x2="360" y2="90"/><line x1="40" y1="140" x2="360" y2="140"/><line x1="40" y1="190" x2="360" y2="190"/>
+          </g>
+          <!-- insight cards streaming in -->
+          <g>
+            <rect x="40" y="70" width="320" height="70" rx="10" fill="#fff" stroke="#000" stroke-width="2"/>
+            <rect x="56" y="88" width="34" height="34" rx="8" fill="#FF3A1A"/>
+            <path d="M64 105l5 5 9-10" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="104" y="90" width="150" height="9" rx="4" fill="#000" opacity=".8"/>
+            <rect x="104" y="108" width="220" height="7" rx="3" fill="#000" opacity=".25"/>
+
+            <rect x="40" y="160" width="320" height="70" rx="10" fill="#000"/>
+            <rect x="56" y="178" width="34" height="34" rx="8" fill="#fff"/>
+            <path d="M73 184v12M67 190h12" stroke="#000" stroke-width="2.4" stroke-linecap="round"/>
+            <rect x="104" y="180" width="120" height="9" rx="4" fill="#fff"/>
+            <rect x="104" y="198" width="210" height="7" rx="3" fill="#fff" opacity=".4"/>
+
+            <rect x="40" y="250" width="320" height="70" rx="10" fill="#fff" stroke="#000" stroke-width="2"/>
+            <rect x="56" y="268" width="34" height="34" rx="8" fill="#FFE2DB"/>
+            <path d="M73 274v8M73 290h.01" stroke="#FF3A1A" stroke-width="3" stroke-linecap="round"/>
+            <rect x="104" y="270" width="160" height="9" rx="4" fill="#000" opacity=".8"/>
+            <rect x="104" y="288" width="190" height="7" rx="3" fill="#000" opacity=".25"/>
+          </g>
+          <!-- live pulse footer -->
+          <path class="wave" d="M40 400 L100 400 L120 376 L150 424 L175 392 L200 400 L360 400" fill="none" stroke="#FF3A1A" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <span class="absolute bottom-5 left-5 u-mono text-[10px] bg-ink text-paper px-3 py-1.5 rounded-full">Workspace · 03:48 · live</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ E · INTERACTIVE GRID ("What Lumen watches") ============================ -->
+<section id="coverage" class="bg-coal text-paper">
+  <div class="max-w-[1280px] mx-auto px-6 lg:px-10 py-28 lg:py-36">
+    <div class="flex items-end justify-between flex-wrap gap-6 mb-14">
+      <h2 class="font-serif italic font-800 text-4xl lg:text-6xl leading-none reveal">What Lumen watches</h2>
+      <p class="u-mono text-[11px] text-paper/50 max-w-xs reveal">Hover a source to see what continuous analysis surfaces there.</p>
+    </div>
+
+    <div class="grid lg:grid-cols-[0.9fr_1.1fr] gap-12">
+
+      <!-- LEFT: vertical list of sources -->
+      <ul id="laneList" class="divide-y divide-paper/15 border-y border-paper/15">
+        <li><button class="lane group w-full text-left flex items-center justify-between py-6" data-lane="0" aria-current="true">
+          <span class="font-sans font-700 text-2xl lg:text-3xl tracking-tight transition-colors duration-200">Notes &amp; ideas</span>
+          <span class="u-mono text-[10px] text-smoke group-hover:text-blast transition-colors duration-200">01</span>
+        </button></li>
+        <li><button class="lane group w-full text-left flex items-center justify-between py-6" data-lane="1">
+          <span class="font-sans font-700 text-2xl lg:text-3xl tracking-tight text-paper/45 group-hover:text-paper transition-colors duration-200">Workflows</span>
+          <span class="u-mono text-[10px] text-smoke group-hover:text-blast transition-colors duration-200">02</span>
+        </button></li>
+        <li><button class="lane group w-full text-left flex items-center justify-between py-6" data-lane="2">
+          <span class="font-sans font-700 text-2xl lg:text-3xl tracking-tight text-paper/45 group-hover:text-paper transition-colors duration-200">Customer feedback</span>
+          <span class="u-mono text-[10px] text-smoke group-hover:text-blast transition-colors duration-200">03</span>
+        </button></li>
+        <li><button class="lane group w-full text-left flex items-center justify-between py-6" data-lane="3">
+          <span class="font-sans font-700 text-2xl lg:text-3xl tracking-tight text-paper/45 group-hover:text-paper transition-colors duration-200">APIs &amp; data</span>
+          <span class="u-mono text-[10px] text-smoke group-hover:text-blast transition-colors duration-200">04</span>
+        </button></li>
+      </ul>
+
+      <!-- RIGHT: context panel that swaps on hover/select -->
+      <div class="border border-paper/15 rounded-2xl p-8 lg:p-10 bg-[#111] min-h-[340px] flex flex-col">
+        <div id="lanePanel" class="flex-1"><!-- injected by JS --></div>
+        <!-- capsule tag pills -->
+        <div class="flex flex-wrap gap-2.5 mt-8 pt-8 border-t border-paper/12">
+          <span class="u-mono text-[10px] border border-paper/30 bg-paper/5 text-paper/80 px-4 py-2 rounded-full">Insights</span>
+          <span class="u-mono text-[10px] border border-paper/30 bg-paper/5 text-paper/80 px-4 py-2 rounded-full">Opportunities</span>
+          <span class="u-mono text-[10px] border border-paper/30 bg-paper/5 text-paper/80 px-4 py-2 rounded-full">Risk alerts</span>
+          <span class="u-mono text-[10px] border border-paper/30 bg-paper/5 text-paper/80 px-4 py-2 rounded-full">Patterns</span>
+          <span class="u-mono text-[10px] border border-paper/30 bg-paper/5 text-paper/80 px-4 py-2 rounded-full">Automations</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ F · CTA FOOTER (full-bleed orange) ============================ -->
+<section id="start" class="bg-blast text-ink relative overflow-hidden">
+  <div class="max-w-[1280px] mx-auto px-6 lg:px-10 py-28 lg:py-32 grid lg:grid-cols-2 gap-10 items-center">
+    <div class="reveal">
+      <p class="u-mono text-[11px] text-ink/70 mb-6">[ Ready when you are ]</p>
+      <h2 class="font-serif font-900 text-5xl sm:text-6xl lg:text-8xl leading-[0.92] tracking-tight">
+        Stop guessing.<br>Start operating.
+      </h2>
+      <p class="font-body text-ink/80 max-w-md mt-7 text-lg">A 24/7 analyst that never sleeps, never misses a signal, and works for the price of a single afternoon of your time.</p>
+      <div class="flex flex-col sm:flex-row gap-4 mt-9">
+        <a href="#top" data-open="signup" class="u-mono text-[12px] bg-ink text-paper border-2 border-ink px-8 py-4 rounded-full
+                  hover:bg-paper hover:text-ink transition-all duration-200">Start free analysis</a>
+        <a href="#features" data-open="demo" class="u-mono text-[12px] bg-transparent text-ink border-2 border-ink px-8 py-4 rounded-full
+                  hover:bg-ink hover:text-paper transition-all duration-200">Watch demo</a>
+      </div>
+      <p class="u-mono text-[10px] text-ink/60 mt-6">No credit card · Set up in 2 minutes · Cancel anytime</p>
+    </div>
+
+    <!-- Oversized cropped notepad graphic -->
+    <div class="relative reveal" style="transition-delay:.1s">
+      <svg viewBox="0 0 460 360" class="w-full h-auto mask-crop" aria-label="Cropped live notepad">
+        <rect x="60" y="40" width="360" height="300" rx="8" fill="#fff" stroke="#000" stroke-width="3"/>
+        <g stroke="#000" stroke-width="3.5" fill="#fff"><circle cx="100" cy="40" r="7"/><circle cx="140" cy="40" r="7"/><circle cx="180" cy="40" r="7"/><circle cx="220" cy="40" r="7"/><circle cx="260" cy="40" r="7"/><circle cx="300" cy="40" r="7"/><circle cx="340" cy="40" r="7"/><circle cx="380" cy="40" r="7"/></g>
+        <line x1="104" y1="70" x2="104" y2="320" stroke="#FF3A1A" stroke-width="2.5"/>
+        <g stroke="#000" stroke-opacity=".18" stroke-width="6" stroke-linecap="round">
+          <line x1="130" y1="95" x2="360" y2="95"/><line x1="130" y1="125" x2="320" y2="125"/>
+        </g>
+        <rect x="84" y="165" width="312" height="46" fill="#FFF4F1"/>
+        <path class="wave" d="M84 188 L150 188 L168 166 L196 214 L220 176 L244 188 L396 188" fill="none" stroke="#FF3A1A" stroke-width="3" stroke-linecap="round"/>
+        <g transform="rotate(-7 240 280)"><rect x="120" y="260" width="240" height="40" fill="#000"/><text x="240" y="288" text-anchor="middle" fill="#FF3A1A" font-family="Syne, sans-serif" font-weight="800" font-size="26" letter-spacing="4">LUMEN</text></g>
+        <g fill="#000"><rect x="60" y="40" width="16" height="16"/><rect x="404" y="40" width="16" height="16"/></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- Minimal footer -->
+<footer class="bg-ink text-paper">
+  <div class="max-w-[1280px] mx-auto px-6 lg:px-10 py-12 flex flex-col md:flex-row items-center justify-between gap-6">
+    <div class="flex items-center gap-3">
+      <svg width="30" height="22" viewBox="0 0 36 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l3-8 6 16 3-8h3l2 4h5"/></svg>
+      <span class="font-sans font-800 text-base tracking-tight">LUMEN<span class="text-blast">.</span></span>
+    </div>
+    <nav class="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 u-mono text-[10px] text-paper/60">
+      <a href="#features" class="hover:text-blast transition-colors duration-200">Features</a>
+      <a href="#mission" class="hover:text-blast transition-colors duration-200">Why Lumen</a>
+      <a href="#coverage" class="hover:text-blast transition-colors duration-200">What it watches</a>
+      <a href="#start" data-open="signup" class="hover:text-blast transition-colors duration-200">Start free</a>
+    </nav>
+    <span class="u-mono text-[10px] text-paper/40">© 2026 Lumen Labs</span>
+  </div>
+</footer>
+
+<!-- ============================ SIGNUP MODAL ============================ -->
+<div class="modal" id="mSignup">
+  <div class="scrim" data-close-modal></div>
+  <div class="box max-w-[460px]">
+    <div class="relative bg-paper border-2 border-ink rounded-2xl p-8">
+      <button data-close-modal aria-label="Close" class="absolute top-4 right-4 w-9 h-9 grid place-items-center border-2 border-ink rounded-lg bg-paper hover:bg-ink hover:text-paper transition-all duration-200">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+
+      <div id="signupForm">
+        <p class="u-mono text-[10px] text-smoke mb-4">[ Start free ]</p>
+        <h3 class="font-serif font-800 text-3xl leading-tight mb-2">Create your workspace</h3>
+        <p id="signupSub" class="font-body text-sm text-ink/70 mb-7">Get your first insights in under two minutes. No credit card required.</p>
+
+        <label for="suName" class="u-mono text-[10px] text-smoke block mb-2">Your name</label>
+        <input id="suName" type="text" autocomplete="name" placeholder="Alex Rivera"
+          class="w-full bg-mist border-2 border-ink rounded-lg px-4 py-3 font-body text-[15px] mb-1 focus:outline-none focus:border-blast transition-colors duration-200">
+        <p data-msg="suName" class="u-mono text-[9px] text-blast h-4 mb-2"></p>
+
+        <label for="suEmail" class="u-mono text-[10px] text-smoke block mb-2">Work email</label>
+        <input id="suEmail" type="email" autocomplete="email" placeholder="you@company.com"
+          class="w-full bg-mist border-2 border-ink rounded-lg px-4 py-3 font-body text-[15px] mb-1 focus:outline-none focus:border-blast transition-colors duration-200">
+        <p data-msg="suEmail" class="u-mono text-[9px] text-blast h-4 mb-4"></p>
+
+        <button id="suSubmit" class="w-full u-mono text-[11px] bg-ink text-paper border-2 border-ink px-6 py-4 rounded-full hover:bg-blast hover:border-blast transition-all duration-200">Create my workspace</button>
+        <p class="u-mono text-[9px] text-smoke text-center mt-5">By continuing you agree to the Terms &amp; Privacy Policy</p>
+      </div>
+
+      <div id="signupDone" class="hidden text-center py-2">
+        <div class="w-16 h-16 mx-auto mb-5 grid place-items-center bg-blast rounded-full">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+        </div>
+        <h3 id="doneName" class="font-serif font-800 text-3xl mb-2">You are all set!</h3>
+        <p class="font-body text-sm text-ink/70 mb-7">Your workspace is being prepared. Analysis has started in the background — your first insights will be ready when you log in.</p>
+        <button data-close-modal class="w-full u-mono text-[11px] bg-paper text-ink border-2 border-ink px-6 py-4 rounded-full hover:bg-ink hover:text-paper transition-all duration-200">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ DEMO MODAL ============================ -->
+<div class="modal" id="mDemo">
+  <div class="scrim" data-close-modal></div>
+  <div class="box max-w-[760px]">
+    <div class="relative bg-paper border-2 border-ink rounded-2xl overflow-hidden">
+      <button data-close-modal aria-label="Close" class="absolute top-4 right-4 z-10 w-9 h-9 grid place-items-center border-2 border-ink rounded-lg bg-paper hover:bg-ink hover:text-paper transition-all duration-200">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div id="demoStage" class="relative bg-mist border-b-2 border-ink" style="aspect-ratio:16/10"></div>
+      <div class="flex items-center gap-4 px-5 py-4">
+        <button id="demoPlay" aria-label="Play or pause" class="w-11 h-11 grid place-items-center bg-blast rounded-full shrink-0 hover:bg-ink transition-colors duration-200">
+          <svg id="ppIcon" width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <div class="flex-1 h-1.5 rounded-full bg-ink/10 overflow-hidden"><div id="demoFill" class="h-full bg-blast" style="width:0"></div></div>
+        <div id="demoDots" class="flex gap-2"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---- Fixed nav: solid backing once scrolled ----
+  var nav = document.getElementById('nav');
+  function onScroll(){
+    nav.classList.toggle('nav-solid', window.scrollY > 24);
+  }
+  onScroll(); window.addEventListener('scroll', onScroll, {passive:true});
+
+  // ---- Smooth count-up for proof points ----
+  function fmt(n){ return n >= 1000 ? n.toLocaleString('en-US') : String(n); }
+  function countUp(el){
+    var target = +el.getAttribute('data-count'), suffix = el.getAttribute('data-suffix') || '';
+    var dur = 1600, start = performance.now();
+    function tick(t){
+      var p = Math.min((t - start) / dur, 1), eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(Math.round(target * eased)) + suffix;
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // ---- Scroll-triggered reveals (with count-up hook) ----
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(!e.isIntersecting) return;
+      e.target.classList.add('in');
+      var c = e.target.querySelector ? e.target.querySelector('[data-count]') : null;
+      if (e.target.hasAttribute && e.target.hasAttribute('data-count')) countUp(e.target);
+      else if (c) countUp(c);
+      io.unobserve(e.target);
+    });
+  }, {threshold:.15, rootMargin:'0px 0px -40px 0px'});
+  document.querySelectorAll('.reveal, .wipe').forEach(function(el){ io.observe(el); });
+
+  // ---- D · Stacked deck: expand one card at a time ----
+  var deck = document.getElementById('deck');
+  var cards = Array.prototype.slice.call(deck.querySelectorAll('.deck-card'));
+  function setCard(active){
+    cards.forEach(function(card, i){
+      var open = (i === active);
+      card.setAttribute('aria-expanded', open ? 'true' : 'false');
+      card.classList.toggle('bg-ink',   open);
+      card.classList.toggle('text-paper', open);
+      card.classList.toggle('bg-paper', !open);
+      card.classList.toggle('text-ink',  !open);
+      var body = card.querySelector('.deck-body');
+      body.classList.toggle('grid-rows-[1fr]', open);
+      body.classList.toggle('grid-rows-[0fr]', !open);
+      body.querySelector('p').classList.toggle('pt-4', open);
+      card.querySelector('.deck-plus').textContent = open ? '\u2013' : '+';
+    });
+  }
+  cards.forEach(function(card, i){
+    card.addEventListener('click', function(){ setCard(i); });
+    card.addEventListener('mouseenter', function(){ setCard(i); });
+  });
+
+  // ---- E · Source preview panel ----
+  var lanes = {
+    0:{t:'Notes & ideas', d:'Capture a thought and Lumen analyzes it instantly — tagging it, linking it to past notes, and surfacing what it means in context.', a:'10k+', b:'insights generated', c:'0.8s', e:'avg analysis time'},
+    1:{t:'Workflows', d:'Watches how work actually flows and flags the exact step where momentum stalls, with a fix you can apply in one click.', a:'24/7', b:'continuous watch', c:'41%', e:'bottlenecks caught'},
+    2:{t:'Customer feedback', d:'Reads every note, ticket, and review to surface recurring themes and sentiment shifts before they turn into churn.', a:'98%', b:'tagging accuracy', c:'3.5h', e:'saved each week'},
+    3:{t:'APIs & data', d:'Monitors your integrations and metrics in real time, alerting you the moment something drifts from normal.', a:'99.9%', b:'uptime watched', c:'p95', e:'latency tracked'}
+  };
+  var panel = document.getElementById('lanePanel');
+  function renderLane(i){
+    var L = lanes[i];
+    panel.innerHTML =
+      '<h3 class="font-serif italic font-800 text-3xl lg:text-4xl mb-4">'+L.t+'</h3>'+
+      '<p class="font-body text-paper/65 max-w-md leading-relaxed">'+L.d+'</p>'+
+      '<div class="flex gap-12 mt-8">'+
+        '<div><div class="font-sans font-800 text-4xl text-blast leading-none">'+L.a+'</div><div class="u-mono text-[10px] text-paper/50 mt-2">'+L.b+'</div></div>'+
+        '<div><div class="font-sans font-800 text-4xl leading-none">'+L.c+'</div><div class="u-mono text-[10px] text-paper/50 mt-2">'+L.e+'</div></div>'+
+      '</div>';
+  }
+  var laneBtns = Array.prototype.slice.call(document.querySelectorAll('.lane'));
+  function activateLane(i){
+    laneBtns.forEach(function(btn, k){
+      btn.setAttribute('aria-current', k===i ? 'true' : 'false');
+      btn.querySelector('span').classList.toggle('text-paper/45', k!==i);
+    });
+    renderLane(i);
+  }
+  laneBtns.forEach(function(btn, i){
+    btn.addEventListener('mouseenter', function(){ activateLane(i); });
+    btn.addEventListener('click', function(){ activateLane(i); });
+    btn.addEventListener('focus', function(){ activateLane(i); });
+  });
+  renderLane(0); // default
+
+  /* ============================================================
+     INTERACTIVE LAYER — toasts · modals · signup · demo · playground
+     ============================================================ */
+  var prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- Toasts ---- */
+  var toastWrap = document.getElementById('toasts');
+  function toast(title, desc){
+    var t = document.createElement('div'); t.className = 'toast';
+    t.innerHTML =
+      '<div style="box-shadow:6px 6px 0 #000" class="flex items-start gap-3 bg-paper border-2 border-ink rounded-xl px-4 py-3 min-w-[260px] max-w-[340px]">'+
+        '<div class="w-8 h-8 shrink-0 grid place-items-center bg-blast rounded-md"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>'+
+        '<div><div class="font-sans font-700 text-[13px]">'+title+'</div>'+(desc ? '<div class="font-body text-[12px] text-ink/60 mt-0.5">'+desc+'</div>' : '')+'</div>'+
+      '</div>';
+    toastWrap.appendChild(t);
+    requestAnimationFrame(function(){ t.classList.add('show'); });
+    setTimeout(function(){ t.classList.remove('show'); setTimeout(function(){ t.remove(); }, 520); }, 3600);
+  }
+
+  /* ---- Modals ---- */
+  var openModalEl = null;
+  function openModal(id){
+    var m = document.getElementById(id); if(!m) return;
+    if(id === 'mSignup'){
+      document.getElementById('signupForm').classList.remove('hidden');
+      document.getElementById('signupDone').classList.add('hidden');
+    }
+    m.classList.add('open'); document.body.classList.add('lock'); openModalEl = m;
+    if(id === 'mDemo') startDemo();
+    var f = m.querySelector('input, button'); if(f) setTimeout(function(){ try{ f.focus(); }catch(e){} }, 140);
+  }
+  function closeModal(){
+    if(!openModalEl) return;
+    if(openModalEl.id === 'mDemo') stopDemo();
+    openModalEl.classList.remove('open'); document.body.classList.remove('lock'); openModalEl = null;
+  }
+  document.querySelectorAll('[data-open]').forEach(function(el){
+    el.addEventListener('click', function(e){
+      e.preventDefault();
+      openModal(el.getAttribute('data-open') === 'demo' ? 'mDemo' : 'mSignup');
+    });
+  });
+  document.querySelectorAll('[data-close-modal]').forEach(function(el){ el.addEventListener('click', closeModal); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeModal(); });
+
+  /* ---- Signup validation + submit ---- */
+  var suName = document.getElementById('suName'), suEmail = document.getElementById('suEmail');
+  function setErr(input, key, msg){
+    document.querySelector('[data-msg="'+key+'"]').textContent = msg || '';
+    input.style.borderColor = msg ? '#FF3A1A' : '';
+  }
+  document.getElementById('suSubmit').addEventListener('click', function(){
+    var ok = true;
+    if(!suName.value.trim()){ setErr(suName,'suName','Please enter your name'); ok = false; } else setErr(suName,'suName','');
+    var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(suEmail.value.trim());
+    if(!emailOk){ setErr(suEmail,'suEmail','Enter a valid email address'); ok = false; } else setErr(suEmail,'suEmail','');
+    if(!ok) return;
+    var btn = this; btn.disabled = true; btn.textContent = 'Creating workspace\u2026';
+    setTimeout(function(){
+      btn.disabled = false; btn.textContent = 'Create my workspace';
+      document.getElementById('signupForm').classList.add('hidden');
+      document.getElementById('signupDone').classList.remove('hidden');
+      document.getElementById('doneName').textContent = 'You are all set, ' + suName.value.trim().split(' ')[0] + '!';
+      toast('Workspace created', 'Analysis started in the background.');
+      suName.value = ''; suEmail.value = '';
+    }, 1100);
+  });
+  [suName, suEmail].forEach(function(i){ i.addEventListener('keydown', function(e){ if(e.key === 'Enter') document.getElementById('suSubmit').click(); }); });
+
+  /* ---- Demo player ---- */
+  var scenes = [
+    {ic:'M3 7h18M3 12h18M3 17h18', h:'1 \u00b7 Capture everything', p:'Jot notes, paste data, connect your tools. No structure required \u2014 just start writing.'},
+    {ic:'M3 12a9 9 0 1 0 9-9M12 7v5l3 2', h:'2 \u00b7 Analyzes 24/7', p:'Lumen continuously reads your activity, learning how your business actually runs in real time.'},
+    {ic:'M3 17l6-6 4 4 8-8M14 7h7v7', h:'3 \u00b7 Opportunities surface', p:'Hidden revenue, retention wins, and growth levers appear the moment the data supports them.'},
+    {ic:'M12 9v4M12 17h.01M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z', h:'4 \u00b7 Risks flagged early', p:'Bottlenecks, churn signals, and failing integrations get caught before they grow.'},
+    {ic:'M12 2L2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5', h:'5 \u00b7 One-click automation', p:'Turn repetitive work into automations that run themselves \u2014 and watch the hours add up.'}
+  ];
+  var demoStage = document.getElementById('demoStage'), demoDots = document.getElementById('demoDots'),
+      demoFill = document.getElementById('demoFill'), ppIcon = document.getElementById('ppIcon');
+  var dIdx = 0, dTimer = null, dPlaying = false, segMs = 3400;
+  function buildDemo(){
+    demoStage.innerHTML = ''; demoDots.innerHTML = '';
+    scenes.forEach(function(s, i){
+      var d = document.createElement('div'); d.className = 'scene' + (i === 0 ? ' show' : '');
+      d.innerHTML =
+        '<div class="w-16 h-16 mb-6 grid place-items-center border-2 border-ink rounded-xl bg-paper"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FF3A1A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+s.ic+'"/></svg></div>'+
+        '<h4 class="font-serif italic font-800 text-2xl mb-2">'+s.h+'</h4>'+
+        '<p class="font-body text-sm text-ink/70 max-w-[40ch]">'+s.p+'</p>';
+      demoStage.appendChild(d);
+      var dot = document.createElement('button'); dot.setAttribute('aria-label','Go to step '+(i+1));
+      dot.className = 'w-2 h-2 rounded-full transition-all duration-200 ' + (i === 0 ? 'bg-blast scale-125' : 'bg-ink/20');
+      dot.addEventListener('click', function(){ goScene(i, true); });
+      demoDots.appendChild(dot);
+    });
+  }
+  function showScene(i){
+    var sc = demoStage.querySelectorAll('.scene'); sc.forEach(function(s, k){ s.classList.toggle('show', k === i); });
+    demoDots.querySelectorAll('button').forEach(function(d, k){
+      d.classList.toggle('bg-blast', k === i); d.classList.toggle('scale-125', k === i); d.classList.toggle('bg-ink/20', k !== i);
+    });
+    demoFill.style.width = ((i + 1) / scenes.length * 100) + '%';
+  }
+  function goScene(i, manual){ dIdx = (i + scenes.length) % scenes.length; showScene(dIdx); if(manual && dPlaying) restartTimer(); }
+  function restartTimer(){ if(dTimer) clearTimeout(dTimer); if(!dPlaying) return; dTimer = setTimeout(advance, segMs); }
+  function advance(){ dIdx = (dIdx + 1) % scenes.length; showScene(dIdx); restartTimer(); }
+  function setPlay(on){
+    dPlaying = on;
+    ppIcon.innerHTML = on ? '<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>' : '<path d="M8 5v14l11-7z"/>';
+    if(on) restartTimer(); else if(dTimer) clearTimeout(dTimer);
+  }
+  document.getElementById('demoPlay').addEventListener('click', function(){ setPlay(!dPlaying); });
+  function startDemo(){ buildDemo(); dIdx = 0; showScene(0); if(!prefersReduced) setPlay(true); }
+  function stopDemo(){ setPlay(false); }
+
+  /* ---- Live analysis engine ---- */
+  var pgText = document.getElementById('pgText'), pgOut = document.getElementById('pgOut'),
+      pgRun = document.getElementById('pgRun'), pgStatus = document.getElementById('pgStatus');
+
+  document.getElementById('pgChips').addEventListener('click', function(e){
+    var c = e.target.closest('.chip'); if(!c) return; pgText.value = c.textContent.trim(); pgText.focus();
+  });
+  function pgEmptyState(){
+    pgOut.innerHTML =
+      '<div id="pgEmpty" class="flex-1 flex flex-col items-center justify-center text-center gap-4 text-smoke">'+
+        '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9.5 2A7.5 7.5 0 0 0 4 14.5c.4.5.6 1.1.6 1.7V18a2 2 0 0 0 2 2M14.5 2A7.5 7.5 0 0 1 20 14.5c-.4.5-.6 1.1-.6 1.7V18a2 2 0 0 1-2 2M9 22h6M10 18h4"/></svg>'+
+        '<p class="font-body text-sm max-w-[26ch]">Your analysis will appear here. Pick an example or write your own, then hit Analyze.</p>'+
+      '</div>';
+  }
+  document.getElementById('pgClear').addEventListener('click', function(){ pgText.value = ''; pgEmptyState(); pgStatus.textContent = 'Idle \u00b7 ready'; });
+
+  var KIND_ICONS = {
+    insight:'M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1h6c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z',
+    opp:'M3 17l6-6 4 4 8-8M14 7h7v7',
+    risk:'M12 9v4M12 17h.01M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
+    auto:'M12 2v2M12 20v2M4 12H2M22 12h-2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4',
+    pattern:'M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-7M20 16v-3'
+  };
+  var KIND_LABEL = {insight:'Insight', opp:'Opportunity', risk:'Risk', auto:'Automation', pattern:'Pattern'};
+  var ICON_BG    = {insight:'bg-ink', opp:'bg-blast', risk:'bg-blast', auto:'bg-blast', pattern:'bg-ink'};
+
+  var TOPICS = [
+    {test:/churn|cancel|leav|retention|unsubscrib|trial/i, res:[
+      {k:'pattern', t:'Cancellations cluster right after the <b>trial-to-paid transition</b> &mdash; a conversion problem, not a product problem.'},
+      {k:'opp', t:'Add a guided day-5 check-in during the trial. Accounts that hit an activation milestone retain <b>3&ndash;4&times; longer</b>.'},
+      {k:'risk', t:'If churn holds here, it erases roughly one month of new-customer growth every quarter. Treat as <b>high priority</b>.'},
+      {k:'auto', t:'Trigger an automated win-back sequence the moment a cancellation reason mentions price or value.'}
+    ]},
+    {test:/api|timeout|timing out|latency|downtime|integration|endpoint|server|slow|crash/i, res:[
+      {k:'risk', t:'Timeouts at <b>peak hours</b> point to a capacity ceiling &mdash; every failed request during checkout is lost revenue.'},
+      {k:'insight', t:'Failures concentrated at peak suggest the issue is <b>load</b>, not code. A cache or queue in front of the endpoint usually resolves it.'},
+      {k:'auto', t:'Set a latency alert at 2&times; baseline so the problem reaches you before it reaches customers.'},
+      {k:'opp', t:'Recovering even half of failed peak-hour checkouts could lift conversion with zero new traffic.'}
+    ]},
+    {test:/tag|categoriz|manual|hours|repetit|sort|organiz|admin|busywork|spend time/i, res:[
+      {k:'auto', t:'A textbook automation: route incoming feedback by <b>topic and sentiment</b> automatically &mdash; no manual tagging.'},
+      {k:'opp', t:'Reclaiming this time compounds &mdash; a few hours a week adds up to several work-weeks a year.'},
+      {k:'insight', t:'Manual sorting also delays insight. Automating it surfaces patterns in <b>real time</b>, not at week&rsquo;s end.'},
+      {k:'pattern', t:'Tasks you repeat on a fixed cadence are the highest-ROI automation candidates in your workflow.'}
+    ]},
+    {test:/revenue|sales|flat|growth|traffic|convert|conversion|funnel|pricing|price|mrr/i, res:[
+      {k:'pattern', t:'Traffic up while revenue is flat means the leak is in the <b>funnel</b>, not the top of it.'},
+      {k:'opp', t:'Fix the step with the steepest drop-off first &mdash; small conversion gains there beat more traffic every time.'},
+      {k:'insight', t:'Segment by source: if one channel converts far better, shifting spend toward it lifts revenue on the same budget.'},
+      {k:'auto', t:'Auto-flag any week where traffic rises but conversion falls, so funnel leaks never go unnoticed.'}
+    ]},
+    {test:/feedback|customer|support|ticket|complaint|review|nps|survey/i, res:[
+      {k:'insight', t:'Recurring themes in feedback are your roadmap &mdash; when the same request appears 3+ times, it is a signal, not noise.'},
+      {k:'opp', t:'Turn your most-requested feature into a public commitment; it converts hesitant prospects and reduces churn risk.'},
+      {k:'pattern', t:'Sentiment shifts often precede churn by weeks. Tracking them gives you an early-warning system.'},
+      {k:'auto', t:'Auto-summarize daily support volume into one digest so you read the signal, not every ticket.'}
+    ]}
+  ];
+  var GENERIC = [
+    {k:'insight', t:'Lumen connects this note to related activity across your workspace to surface what it really means in context.'},
+    {k:'opp', t:'There is likely a quick win here &mdash; the highest-leverage move is usually the one you can act on this week.'},
+    {k:'pattern', t:'Watching how this trends over the next 7 days will show whether it is a blip or a pattern worth acting on.'},
+    {k:'auto', t:'Anything you would check on a schedule, Lumen can monitor for you and alert only when it matters.'}
+  ];
+  function analyze(text){
+    var picks = [], used = {};
+    TOPICS.forEach(function(topic){ if(topic.test.test(text)) topic.res.forEach(function(r){ if(!used[r.k+r.t]){ picks.push(r); used[r.k+r.t] = 1; } }); });
+    if(picks.length < 3){ GENERIC.forEach(function(r){ if(picks.length < 4 && !picks.some(function(p){ return p.k === r.k; })){ picks.push(r); } }); }
+    var order = {risk:0, opp:1, insight:2, pattern:3, auto:4}, seen = {}, ordered = [];
+    picks.sort(function(a,b){ return order[a.k] - order[b.k]; });
+    picks.forEach(function(p){ if(!seen[p.k]){ ordered.push(p); seen[p.k] = 1; } });
+    picks.forEach(function(p){ if(ordered.indexOf(p) === -1 && ordered.length < 5) ordered.push(p); });
+    return ordered.slice(0, 5);
+  }
+  function resCard(r){
+    return '<div class="res flex gap-4 border-2 border-ink rounded-lg p-4 bg-paper">'+
+      '<div class="w-9 h-9 shrink-0 grid place-items-center rounded-md '+ICON_BG[r.k]+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+KIND_ICONS[r.k]+'"/></svg></div>'+
+      '<div><div class="u-mono text-[9px] text-blast mb-1">'+KIND_LABEL[r.k]+'</div><div class="font-body text-[13.5px] leading-snug text-ink">'+r.t+'</div></div>'+
+    '</div>';
+  }
+  pgRun.addEventListener('click', function(){
+    var text = pgText.value.trim();
+    if(!text){ pgText.focus(); pgText.style.borderColor = '#FF3A1A'; setTimeout(function(){ pgText.style.borderColor = ''; }, 1200); pgStatus.textContent = 'Add a note to analyze'; return; }
+    pgRun.disabled = true; pgStatus.textContent = 'Analyzing\u2026';
+    pgOut.innerHTML = '<div class="flex items-center gap-3 text-ink/70"><span class="spin"></span><span class="thinkmsg font-body text-sm">Reading your note\u2026</span></div>';
+    var results = analyze(text);
+    var steps = ['Parsing your note\u2026', 'Cross-referencing workspace patterns\u2026', 'Scoring opportunities and risks\u2026', 'Drafting recommendations\u2026'];
+    var si = 0;
+    var stepInt = setInterval(function(){ si++; var th = pgOut.querySelector('.thinkmsg'); if(th && steps[si]) th.textContent = steps[si]; }, 480);
+    setTimeout(function(){
+      clearInterval(stepInt);
+      pgOut.innerHTML = '';
+      var head = document.createElement('div');
+      head.className = 'u-mono text-[10px] text-smoke';
+      head.textContent = 'Analysis complete \u00b7 ' + results.length + ' findings';
+      pgOut.appendChild(head);
+      results.forEach(function(r, i){
+        setTimeout(function(){ var el = document.createElement('div'); el.innerHTML = resCard(r); pgOut.appendChild(el.firstChild); }, i * 230);
+      });
+      setTimeout(function(){
+        var cta = document.createElement('button');
+        cta.className = 'res self-start mt-2 u-mono text-[11px] bg-blast text-paper border-2 border-blast px-6 py-3 rounded-full hover:bg-ink hover:border-ink transition-all duration-200';
+        cta.textContent = 'Get this running on my real data \u2192';
+        cta.addEventListener('click', function(){ openModal('mSignup'); });
+        pgOut.appendChild(cta);
+        pgStatus.textContent = 'Done \u00b7 ' + results.length + ' findings';
+        pgRun.disabled = false;
+      }, results.length * 230 + 220);
+    }, 2100);
+  });
+  pgText.addEventListener('keydown', function(e){ if((e.metaKey || e.ctrlKey) && e.key === 'Enter') pgRun.click(); });
+
+})();
+</script>
+</body>
+</html>

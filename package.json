@@ -1,0 +1,14 @@
+{
+  "name": "lumen-live-analysis",
+  "version": "2.0.0",
+  "description": "Lumen — 24/7 live analysis notepad landing page with a zero-dependency Node backend.",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

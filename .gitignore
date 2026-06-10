@@ -1,0 +1,13 @@
+# dependencies
+node_modules/
+
+# runtime data (created when someone signs up)
+leads.json
+
+# local editor / tooling config
+.claude/
+
+# OS noise
+.DS_Store
+Thumbs.db
+*.log
