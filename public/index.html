@@ -1,1397 +1,449 @@
-<!DOCTYPE html>
-<html lang="en" class="no-js">
+<!doctype html>
+<html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Lumen — Your AI Business Analyst, Running 24/7</title>
-<meta name="description" content="Lumen is a 24/7 live analysis notepad. Capture notes, workflows, and customer feedback while AI continuously surfaces risks, opportunities, bottlenecks, and growth insights." />
-
-<!-- Set the JS flag synchronously so scroll-reveals can hide only when JS is present.
-     If this script never runs, .no-js keeps all content visible. No blank screens, ever. -->
-<script>document.documentElement.className = 'js';</script>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lumen — 24/7 live analysis notepad for solo entrepreneurs</title>
+<meta name="description" content="A 24/7 live analysis notepad for solo entrepreneurs. Type a thought, get instant insight — patterns, risks, opportunities and automations surfaced in real time." />
 <style>
-/* ============================================================
-   LUMEN · design system (hand-written — no runtime framework)
-   ============================================================ */
-:root{
-  --bg:#FFFFFF;
-  --bg-soft:#FAFAFB;
-  --bg-sunk:#F4F4F6;
-  --surface:#FFFFFF;
-  --border:#E8E8ED;
-  --border-strong:#DCDCE3;
-  --ink:#15151B;
-  --ink-2:#5A5A68;
-  --ink-3:#8C8C99;
-  --accent:#F5451B;          /* refined Lumen warm */
-  --accent-ink:#C9330E;
-  --accent-soft:#FFEDE7;
-  --risk:#E11D48;  --risk-soft:#FFE4E9;
-  --opp:#0F9D6B;   --opp-soft:#DAF6EC;
-  --auto:#6D4AFF;  --auto-soft:#ECE7FF;
-  --insight:#0A7DD1; --insight-soft:#E1F0FB;
-  --r-sm:8px; --r-md:12px; --r-lg:18px; --r-xl:24px;
-  --shadow-sm:0 1px 2px rgba(20,20,30,.05), 0 1px 1px rgba(20,20,30,.04);
-  --shadow-md:0 6px 16px -6px rgba(20,20,30,.12), 0 2px 6px -2px rgba(20,20,30,.06);
-  --shadow-lg:0 24px 60px -20px rgba(20,20,40,.22), 0 8px 24px -12px rgba(20,20,40,.12);
-  --maxw:1160px;
-  --font:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  margin:0; font-family:var(--font); background:var(--bg); color:var(--ink);
-  -webkit-font-smoothing:antialiased; line-height:1.5; font-size:16px;
-}
-::selection{background:var(--accent); color:#fff}
-a{color:inherit; text-decoration:none}
-button{font-family:inherit}
-img,svg{display:block}
-.wrap{max-width:var(--maxw); margin:0 auto; padding:0 24px}
-.eyebrow{font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3)}
+  /* ============================================================
+     Lumen — fully animated orange & black landing page
+     Zero dependencies. Wires to /api/analyze + /api/signup.
+     ============================================================ */
+  :root{
+    --bg:#070707;
+    --bg-2:#0d0b09;
+    --ink:#f5efe7;
+    --muted:#a79e93;
+    --orange:#ff6a00;
+    --orange-2:#ff9a3c;
+    --orange-deep:#cc4f00;
+    --line:rgba(255,106,0,.16);
+    --glass:rgba(20,16,12,.55);
+    --r:18px;
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font:16px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--orange);color:#000}
 
-/* ---------- buttons ---------- */
-.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px;
-  font-weight:600; font-size:15px; border-radius:999px; padding:12px 22px; cursor:pointer;
-  border:1px solid transparent; transition:transform .15s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease, color .2s ease;
-  white-space:nowrap;}
-.btn:active{transform:translateY(1px)}
-.btn-primary{background:var(--accent); color:#fff; box-shadow:0 8px 20px -8px rgba(245,69,27,.55)}
-.btn-primary:hover{background:var(--accent-ink); box-shadow:0 10px 26px -8px rgba(245,69,27,.6)}
-.btn-ghost{background:var(--surface); color:var(--ink); border-color:var(--border-strong); box-shadow:var(--shadow-sm)}
-.btn-ghost:hover{border-color:var(--ink); background:var(--bg-soft)}
-.btn-sm{font-size:13.5px; padding:9px 16px}
-.btn-block{width:100%}
+  /* ---------- animated ambient background ---------- */
+  .bg{position:fixed;inset:0;z-index:-2;overflow:hidden;background:
+      radial-gradient(1200px 700px at 80% -10%, rgba(255,106,0,.18), transparent 60%),
+      radial-gradient(900px 600px at 0% 100%, rgba(204,79,0,.14), transparent 55%),
+      var(--bg);}
+  .grid{position:absolute;inset:-50%;
+    background-image:
+      linear-gradient(rgba(255,106,0,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,106,0,.06) 1px, transparent 1px);
+    background-size:46px 46px;
+    transform:perspective(600px) rotateX(60deg) translateY(0);
+    mask-image:radial-gradient(ellipse 60% 60% at 50% 0%, #000 10%, transparent 75%);
+    animation:grid 18s linear infinite;}
+  @keyframes grid{to{background-position:0 46px, 46px 0}}
+  .orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;mix-blend-mode:screen}
+  .orb.a{width:420px;height:420px;background:radial-gradient(circle,#ff6a00,transparent 70%);top:-120px;left:-80px;animation:float1 16s var(--ease) infinite}
+  .orb.b{width:360px;height:360px;background:radial-gradient(circle,#ff9a3c,transparent 70%);bottom:-140px;right:-60px;animation:float2 20s var(--ease) infinite}
+  .orb.c{width:280px;height:280px;background:radial-gradient(circle,#cc4f00,transparent 70%);top:40%;left:55%;animation:float3 24s var(--ease) infinite}
+  @keyframes float1{50%{transform:translate(120px,80px) scale(1.15)}}
+  @keyframes float2{50%{transform:translate(-100px,-70px) scale(1.1)}}
+  @keyframes float3{50%{transform:translate(-80px,60px) scale(.9)}}
 
-/* ---------- nav ---------- */
-header.nav{position:fixed; inset:0 0 auto 0; z-index:50; transition:background .25s, box-shadow .25s, border-color .25s; border-bottom:1px solid transparent}
-header.nav.scrolled{background:rgba(255,255,255,.82); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom-color:var(--border); box-shadow:0 8px 30px -18px rgba(20,20,40,.18)}
-.nav-inner{display:flex; align-items:center; justify-content:space-between; height:64px}
-.brand{display:flex; align-items:center; gap:9px; font-weight:800; font-size:18px; letter-spacing:-.02em}
-.brand .mark{width:30px; height:30px; border-radius:8px; background:var(--ink); display:grid; place-items:center}
-.brand .dot{color:var(--accent)}
-.nav-links{display:flex; align-items:center; gap:28px}
-.nav-links a{font-size:14.5px; font-weight:500; color:var(--ink-2); transition:color .15s}
-.nav-links a:hover{color:var(--ink)}
-.nav-cta{display:flex; align-items:center; gap:10px}
+  /* ---------- shell ---------- */
+  .wrap{max-width:1140px;margin:0 auto;padding:0 24px}
 
-/* ---------- hero ---------- */
-.hero{padding:104px 0 40px}
-.hero-grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:48px; align-items:center}
-.badge{display:inline-flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600;
-  background:var(--bg-sunk); border:1px solid var(--border); color:var(--ink-2);
-  padding:6px 12px; border-radius:999px}
-.badge .live{position:relative; width:8px; height:8px}
-.badge .live i{position:absolute; inset:0; border-radius:50%; background:var(--accent)}
-.badge .live .pulse{animation:pulse 1.9s cubic-bezier(0,0,.2,1) infinite}
-@keyframes pulse{0%{transform:scale(1);opacity:.65}70%,100%{transform:scale(2.6);opacity:0}}
-h1.hero-title{font-size:clamp(34px,5.4vw,56px); line-height:1.04; letter-spacing:-.03em; font-weight:800; margin:20px 0 0}
-.hero-sub{font-size:clamp(16px,1.6vw,18.5px); color:var(--ink-2); margin:18px 0 0; max-width:32em}
-.hero-cta{display:flex; flex-wrap:wrap; gap:12px; margin-top:28px}
-.hero-meta{display:flex; align-items:center; gap:18px; margin-top:18px; color:var(--ink-3); font-size:13px; flex-wrap:wrap}
-.hero-meta .ck{display:inline-flex; align-items:center; gap:6px}
+  /* ---------- nav ---------- */
+  header{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);
+    background:linear-gradient(to bottom, rgba(7,7,7,.82), rgba(7,7,7,.35));
+    border-bottom:1px solid var(--line);}
+  nav{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .logo{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.3px;font-size:19px}
+  .mark{width:30px;height:30px;border-radius:9px;position:relative;
+    background:conic-gradient(from 210deg,var(--orange),var(--orange-2),var(--orange-deep),var(--orange));
+    box-shadow:0 0 22px rgba(255,106,0,.6);animation:spin 9s linear infinite}
+  .mark::after{content:"";position:absolute;inset:6px;border-radius:5px;background:var(--bg)}
+  .mark::before{content:"";position:absolute;inset:0;border-radius:9px;
+    box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .navlinks{display:flex;gap:30px;align-items:center;font-size:14.5px;color:var(--muted)}
+  .navlinks a{transition:color .25s}
+  .navlinks a:hover{color:var(--ink)}
+  .nav-cta{padding:9px 18px;border-radius:999px;font-weight:700;font-size:14px;color:#150b02;
+    background:linear-gradient(135deg,var(--orange-2),var(--orange));
+    box-shadow:0 6px 22px rgba(255,106,0,.35);transition:transform .25s var(--ease),box-shadow .25s}
+  .nav-cta:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(255,106,0,.55)}
+  @media(max-width:760px){.navlinks{display:none}}
 
-/* entrance animation — base state is VISIBLE; keyframes only enhance.
-   If animations are disabled, content shows at opacity:1. Never observer-gated. */
-.fade-up{animation:fadeUp .7s cubic-bezier(.16,1,.3,1) both}
-@keyframes fadeUp{from{opacity:0; transform:translateY(16px)} to{opacity:1; transform:none}}
+  /* ---------- entrance reveal utility ---------- */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
 
-/* ---------- product dashboard (the hero visual) ---------- */
-.app{border:1px solid var(--border); border-radius:var(--r-xl); background:var(--surface);
-  box-shadow:var(--shadow-lg); overflow:hidden; transform:translateZ(0)}
-.app-bar{display:flex; align-items:center; gap:12px; padding:11px 14px; border-bottom:1px solid var(--border); background:var(--bg-soft)}
-.app-bar .dots{display:flex; gap:6px}
-.app-bar .dots i{width:11px; height:11px; border-radius:50%; background:var(--border-strong)}
-.app-url{font-size:12px; color:var(--ink-3); background:var(--bg-sunk); border:1px solid var(--border); border-radius:6px; padding:3px 10px}
-.app-live{margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; color:var(--opp)}
-.app-live .ld{width:7px; height:7px; border-radius:50%; background:var(--opp); animation:blink 2s ease-in-out infinite}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
-.app-body{display:grid; grid-template-columns:52px 1fr}
-.app-side{border-right:1px solid var(--border); background:var(--bg-soft); display:flex; flex-direction:column; align-items:center; gap:6px; padding:14px 0}
-.app-side .si{width:32px; height:32px; border-radius:9px; display:grid; place-items:center; color:var(--ink-3)}
-.app-side .si.on{background:var(--ink); color:#fff}
-.app-main{padding:16px 16px 18px; min-width:0}
-.app-head{display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:14px}
-.app-greet{font-weight:700; font-size:15px; letter-spacing:-.01em}
-.app-greet span{color:var(--ink-3); font-weight:500; font-size:12.5px; display:block; margin-top:2px}
-.app-chip{display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:600; color:var(--accent-ink); background:var(--accent-soft); padding:5px 10px; border-radius:999px; white-space:nowrap}
-.app-chip .ld{width:6px;height:6px;border-radius:50%;background:var(--accent); animation:blink 1.6s ease-in-out infinite}
-.kpis{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:12px}
-.kpi{border:1px solid var(--border); border-radius:var(--r-md); padding:10px 11px; background:var(--surface)}
-.kpi .lbl{font-size:10.5px; color:var(--ink-3); font-weight:600; letter-spacing:.03em; text-transform:uppercase}
-.kpi .val{font-size:18px; font-weight:800; letter-spacing:-.02em; margin-top:3px}
-.kpi .chg{font-size:11px; font-weight:600; margin-top:1px}
-.kpi .chg.up{color:var(--opp)} .kpi .chg.down{color:var(--risk)}
-.kpi svg{margin-top:6px; width:100%; height:24px; overflow:visible}
-.app-2col{display:grid; grid-template-columns:1.15fr 1fr; gap:12px}
-.feed-h{font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-3); margin:2px 0 8px}
-.ins{border:1px solid var(--border); border-left-width:3px; border-radius:10px; padding:9px 11px; background:var(--surface); margin-bottom:8px; box-shadow:var(--shadow-sm)}
-.ins:last-child{margin-bottom:0}
-.ins .tag{display:inline-flex; align-items:center; gap:5px; font-size:9.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; margin-bottom:4px}
-.ins .tx{font-size:12px; color:var(--ink); line-height:1.45}
-.ins.risk{border-left-color:var(--risk)} .ins.risk .tag{color:var(--risk)}
-.ins.opp{border-left-color:var(--opp)} .ins.opp .tag{color:var(--opp)}
-.ins.auto{border-left-color:var(--auto)} .ins.auto .tag{color:var(--auto)}
-.ins.insight{border-left-color:var(--insight)} .ins.insight .tag{color:var(--insight)}
-.chart-card,.auto-card{border:1px solid var(--border); border-radius:var(--r-md); padding:11px; background:var(--surface)}
-.chart-card{margin-bottom:10px}
-.chart-card .ch-h{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px}
-.chart-card .ch-t{font-size:11px; font-weight:700; color:var(--ink-2)}
-.chart-card .ch-v{font-size:11px; font-weight:700; color:var(--opp)}
-.auto-card .a-h{display:flex; align-items:center; gap:7px; font-size:11px; font-weight:700; color:var(--auto); margin-bottom:5px}
-.auto-card .a-t{font-size:12px; color:var(--ink-2); line-height:1.45}
-.auto-card .a-btn{margin-top:8px; font-size:11px; font-weight:600; color:#fff; background:var(--auto); border:none; border-radius:7px; padding:6px 11px; cursor:pointer}
+  /* ---------- hero ---------- */
+  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:54px;align-items:center;
+    padding:90px 0 70px;position:relative}
+  @media(max-width:940px){.hero{grid-template-columns:1fr;gap:40px;padding:60px 0 40px}}
 
-/* ---------- social proof strip ---------- */
-.proof{border-top:1px solid var(--border); border-bottom:1px solid var(--border); background:var(--bg-soft)}
-.proof-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; padding:26px 0}
-.proof-item{text-align:center}
-.proof-item .n{font-size:clamp(22px,3vw,30px); font-weight:800; letter-spacing:-.02em}
-.proof-item .n .u{color:var(--accent)}
-.proof-item .l{font-size:12.5px; color:var(--ink-2); margin-top:3px; font-weight:500}
+  .badge{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:600;
+    color:var(--orange-2);padding:7px 14px;border-radius:999px;
+    border:1px solid var(--line);background:rgba(255,106,0,.06);
+    opacity:0;animation:rise .7s var(--ease) .1s forwards}
+  .badge .live{width:8px;height:8px;border-radius:50%;background:var(--orange);
+    box-shadow:0 0 0 0 rgba(255,106,0,.7);animation:pulse 1.6s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 9px rgba(255,106,0,0)}100%{box-shadow:0 0 0 0 rgba(255,106,0,0)}}
 
-/* ---------- section scaffolding ---------- */
-section.block{padding:84px 0}
-.sec-head{max-width:640px; margin:0 auto 44px; text-align:center}
-.sec-head h2{font-size:clamp(28px,3.6vw,40px); font-weight:800; letter-spacing:-.025em; line-height:1.1; margin:12px 0 0}
-.sec-head p{color:var(--ink-2); font-size:17px; margin:14px 0 0}
+  h1{font-size:clamp(34px,5.4vw,60px);line-height:1.05;letter-spacing:-1.4px;margin:20px 0 0;font-weight:850}
+  h1 .word{display:inline-block;margin-right:.26em;opacity:0;transform:translateY(28px) rotate(2deg);
+    animation:word .7s var(--ease) forwards}
+  h1 .grad{background:linear-gradient(120deg,var(--orange-2),var(--orange) 45%,var(--orange-deep));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 4px 26px rgba(255,106,0,.35))}
+  @keyframes word{to{opacity:1;transform:none}}
 
-/* scroll reveals — visible by default; only hidden when JS is active */
-.reveal{}
-html.js .reveal{opacity:0; transform:translateY(22px); transition:opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1)}
-html.js .reveal.in{opacity:1; transform:none}
+  .sub{color:var(--muted);font-size:18px;max-width:520px;margin:22px 0 0;
+    opacity:0;animation:rise .8s var(--ease) .9s forwards}
+  .cta-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px;
+    opacity:0;animation:rise .8s var(--ease) 1.05s forwards}
+  .btn{cursor:pointer;border:none;font:inherit;font-weight:700;border-radius:13px;
+    padding:15px 26px;display:inline-flex;align-items:center;gap:10px;transition:transform .25s var(--ease),box-shadow .3s}
+  .btn-primary{color:#160a02;background:linear-gradient(135deg,var(--orange-2),var(--orange));
+    box-shadow:0 10px 34px rgba(255,106,0,.42);position:relative;overflow:hidden}
+  .btn-primary::after{content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);
+    transform:skewX(-18deg);animation:shine 3.6s ease-in-out infinite}
+  @keyframes shine{0%,60%{left:-120%}80%,100%{left:140%}}
+  .btn-primary:hover{transform:translateY(-3px);box-shadow:0 16px 44px rgba(255,106,0,.6)}
+  .btn-ghost{color:var(--ink);background:transparent;border:1px solid var(--line)}
+  .btn-ghost:hover{transform:translateY(-3px);border-color:var(--orange);box-shadow:0 8px 26px rgba(255,106,0,.18)}
 
-/* ---------- playground ---------- */
-.pg{border:1px solid var(--border); border-radius:var(--r-xl); overflow:hidden; box-shadow:var(--shadow-md); background:var(--surface); max-width:980px; margin:0 auto}
-.pg-bar{display:flex; align-items:center; gap:9px; padding:12px 16px; border-bottom:1px solid var(--border); background:var(--bg-soft)}
-.pg-bar .ld{width:8px;height:8px;border-radius:50%;background:var(--accent); animation:blink 1.8s ease-in-out infinite}
-.pg-bar .t{font-size:13px; font-weight:600}
-.pg-bar .st{margin-left:auto; font-size:12px; color:var(--ink-3); font-weight:500}
-.pg-cols{display:grid; grid-template-columns:1fr 1fr}
-.pg-in{padding:22px; border-right:1px solid var(--border); display:flex; flex-direction:column}
-.pg-in label{font-size:12px; font-weight:600; color:var(--ink-2); margin-bottom:8px}
-.pg-in textarea{width:100%; background:var(--bg-soft); border:1px solid var(--border-strong); border-radius:var(--r-md); padding:13px; font-family:inherit; font-size:14.5px; line-height:1.55; color:var(--ink); resize:vertical; min-height:118px; transition:border-color .2s}
-.pg-in textarea:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
-.chips{display:flex; flex-wrap:wrap; gap:7px; margin-top:14px}
-.chip{font-size:12px; font-weight:500; color:var(--ink-2); background:var(--bg-soft); border:1px solid var(--border); border-radius:999px; padding:7px 12px; cursor:pointer; transition:border-color .15s, color .15s; text-align:left}
-.chip:hover{border-color:var(--accent); color:var(--accent)}
-.pg-run{display:flex; gap:10px; margin-top:18px}
-.pg-note{font-size:11.5px; color:var(--ink-3); margin-top:14px}
-.pg-out{padding:22px; display:flex; flex-direction:column; gap:10px; min-height:340px; background:var(--bg-soft)}
-.pg-empty{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:14px; color:var(--ink-3)}
-.pg-empty p{font-size:14px; max-width:26ch}
-.res{animation:fadeUp .5s cubic-bezier(.16,1,.3,1) both}
-.res-head{font-size:11.5px; font-weight:600; color:var(--ink-3); letter-spacing:.02em}
-.res-card{display:flex; gap:11px; border:1px solid var(--border); border-radius:var(--r-md); padding:12px; background:var(--surface); box-shadow:var(--shadow-sm)}
-.res-card .ic{width:34px; height:34px; flex:0 0 auto; border-radius:9px; display:grid; place-items:center; color:#fff}
-.res-card .k{font-size:9.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; margin-bottom:3px}
-.res-card .tx{font-size:13.5px; line-height:1.45; color:var(--ink)}
-.res-card .tx b{font-weight:700}
-.spin{width:18px;height:18px;border:2px solid var(--border-strong); border-top-color:var(--accent); border-radius:50%; animation:spin .7s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
+  .stats{display:flex;gap:30px;margin-top:34px;opacity:0;animation:rise .8s var(--ease) 1.2s forwards}
+  .stat b{display:block;font-size:24px;font-weight:800;color:var(--orange-2)}
+  .stat span{font-size:13px;color:var(--muted)}
 
-/* ---------- features ---------- */
-.feat-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
-.feat{border:1px solid var(--border); border-radius:var(--r-lg); padding:24px; background:var(--surface); box-shadow:var(--shadow-sm); transition:box-shadow .25s, transform .25s, border-color .25s}
-.feat:hover{box-shadow:var(--shadow-md); transform:translateY(-3px); border-color:var(--border-strong)}
-.feat .fic{width:42px; height:42px; border-radius:11px; display:grid; place-items:center; margin-bottom:16px; background:var(--accent-soft); color:var(--accent)}
-.feat h3{font-size:18px; font-weight:700; letter-spacing:-.01em; margin:0 0 8px}
-.feat p{font-size:14.5px; color:var(--ink-2); margin:0; line-height:1.55}
-.feat .out{display:inline-flex; align-items:center; gap:6px; margin-top:14px; font-size:12.5px; font-weight:600; color:var(--accent)}
+  @keyframes rise{to{opacity:1;transform:none}}
 
-/* ---------- coverage ---------- */
-.cov{background:var(--ink); color:#fff; border-radius:var(--r-xl); padding:48px; display:grid; grid-template-columns:.85fr 1.15fr; gap:40px; align-items:center}
-.cov-list{display:flex; flex-direction:column}
-.cov-item{display:flex; align-items:center; justify-content:space-between; padding:16px 0; border-bottom:1px solid rgba(255,255,255,.12); cursor:pointer; background:none; border-left:0; border-right:0; border-top:0; color:rgba(255,255,255,.5); text-align:left; transition:color .2s}
-.cov-item:first-child{border-top:1px solid rgba(255,255,255,.12)}
-.cov-item .nm{font-size:21px; font-weight:700; letter-spacing:-.01em}
-.cov-item .no{font-size:11px; font-weight:600; color:rgba(255,255,255,.35)}
-.cov-item.on,.cov-item:hover{color:#fff}
-.cov-item.on .no{color:var(--accent)}
-.cov-panel{background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); border-radius:var(--r-lg); padding:30px; min-height:230px}
-.cov-panel h3{font-size:24px; font-weight:700; letter-spacing:-.01em; margin:0 0 12px}
-.cov-panel p{color:rgba(255,255,255,.7); font-size:15px; line-height:1.6; margin:0 0 22px}
-.cov-stats{display:flex; gap:36px}
-.cov-stats .s .v{font-size:26px; font-weight:800; letter-spacing:-.02em}
-.cov-stats .s.acc .v{color:var(--accent)}
-.cov-stats .s .l{font-size:11.5px; color:rgba(255,255,255,.5); margin-top:3px}
+  /* ---------- live notepad demo ---------- */
+  .demo{position:relative;border-radius:22px;padding:1px;
+    background:linear-gradient(140deg,rgba(255,106,0,.55),rgba(255,106,0,.05) 40%,rgba(255,154,60,.4));
+    box-shadow:0 40px 90px rgba(0,0,0,.6);
+    opacity:0;animation:rise 1s var(--ease) .6s forwards}
+  .demo-inner{background:linear-gradient(180deg,#100c08,#0a0807);border-radius:21px;overflow:hidden}
+  .demo-bar{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid rgba(255,106,0,.12)}
+  .dot{width:11px;height:11px;border-radius:50%}
+  .dot.r{background:#ff5f56}.dot.y{background:#ffbd2e}.dot.g{background:#27c93f}
+  .demo-title{margin-left:10px;font-size:12.5px;color:var(--muted);letter-spacing:.4px}
+  .demo-live{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:11.5px;
+    color:var(--orange-2);font-weight:700;text-transform:uppercase;letter-spacing:.8px}
+  .demo-live i{width:7px;height:7px;border-radius:50%;background:var(--orange);animation:pulse 1.4s infinite}
+  .pad{padding:20px}
+  .pad label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+  .pad textarea{width:100%;margin-top:9px;min-height:96px;resize:none;border-radius:12px;
+    background:#070605;border:1px solid rgba(255,106,0,.18);color:var(--ink);
+    padding:13px 15px;font:15px/1.55 "Segoe UI",system-ui,sans-serif;outline:none;transition:border-color .25s,box-shadow .25s}
+  .pad textarea:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(255,106,0,.12)}
+  .caret{display:inline-block;width:2px;height:1.05em;background:var(--orange);vertical-align:-2px;animation:blink 1s steps(2) infinite}
+  @keyframes blink{50%{opacity:0}}
 
-/* ---------- final CTA ---------- */
-.cta{background:linear-gradient(135deg,#1a1a22 0%,#15151b 60%,#211712 100%); color:#fff; border-radius:var(--r-xl); padding:64px 48px; text-align:center; position:relative; overflow:hidden}
-.cta::after{content:''; position:absolute; width:480px; height:480px; right:-120px; top:-180px; background:radial-gradient(circle,rgba(245,69,27,.28),transparent 60%); pointer-events:none}
-.cta h2{font-size:clamp(30px,4vw,46px); font-weight:800; letter-spacing:-.03em; line-height:1.08; margin:0; position:relative}
-.cta p{color:rgba(255,255,255,.72); font-size:17px; max-width:34em; margin:18px auto 0; position:relative}
-.cta .cta-row{display:flex; gap:12px; justify-content:center; margin-top:30px; flex-wrap:wrap; position:relative}
-.cta .fine{font-size:12.5px; color:rgba(255,255,255,.5); margin-top:18px; position:relative}
+  .analysis{margin-top:16px;display:flex;flex-direction:column;gap:10px;min-height:54px}
+  .status{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+  .status .ring{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,106,0,.25);
+    border-top-color:var(--orange);animation:spin .8s linear infinite}
+  .finding{display:flex;gap:11px;align-items:flex-start;padding:12px 13px;border-radius:12px;
+    background:rgba(255,106,0,.05);border:1px solid rgba(255,106,0,.14);
+    opacity:0;transform:translateX(-10px);animation:slidein .5s var(--ease) forwards}
+  @keyframes slidein{to{opacity:1;transform:none}}
+  .finding .tag{flex:none;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;
+    padding:4px 8px;border-radius:6px;color:#160a02;background:linear-gradient(135deg,var(--orange-2),var(--orange))}
+  .finding .txt{font-size:13.5px;color:#e9e1d6}
+  .finding .txt b{color:var(--orange-2);font-weight:700}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{cursor:pointer;font-size:12px;color:var(--muted);padding:7px 12px;border-radius:999px;
+    border:1px solid rgba(255,106,0,.18);transition:.25s}
+  .chip:hover{color:var(--ink);border-color:var(--orange);background:rgba(255,106,0,.08)}
 
-/* ---------- footer ---------- */
-footer{border-top:1px solid var(--border); padding:34px 0}
-.foot{display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap}
-.foot-links{display:flex; gap:24px; flex-wrap:wrap}
-.foot-links a{font-size:13.5px; color:var(--ink-2)}
-.foot-links a:hover{color:var(--ink)}
-.foot .cp{font-size:13px; color:var(--ink-3)}
+  /* ---------- marquee ---------- */
+  .marquee{margin:14px 0 0;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    padding:18px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+  .track{display:flex;gap:54px;width:max-content;animation:scroll 26s linear infinite;color:var(--muted);
+    font-size:14px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+  .track span{display:flex;align-items:center;gap:54px}
+  .track span::after{content:"◆";color:var(--orange)}
+  @keyframes scroll{to{transform:translateX(-50%)}}
 
-/* ---------- modals & toasts ---------- */
-.modal{position:fixed; inset:0; z-index:80; display:flex; align-items:center; justify-content:center; padding:24px; visibility:hidden; opacity:0; transition:opacity .25s}
-.modal.open{visibility:visible; opacity:1}
-.modal .scrim{position:absolute; inset:0; background:rgba(15,15,22,.55); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px)}
-.modal .box{position:relative; width:100%; transform:translateY(14px) scale(.99); transition:transform .35s cubic-bezier(.16,1,.3,1)}
-.modal.open .box{transform:none}
-.card{background:var(--surface); border:1px solid var(--border); border-radius:var(--r-xl); box-shadow:var(--shadow-lg)}
-.m-close{position:absolute; top:16px; right:16px; width:34px; height:34px; display:grid; place-items:center; border-radius:9px; border:1px solid var(--border); background:var(--surface); cursor:pointer; color:var(--ink-2); z-index:2}
-.m-close:hover{background:var(--bg-soft); color:var(--ink)}
-.field label{font-size:12px; font-weight:600; color:var(--ink-2); display:block; margin-bottom:6px}
-.field input{width:100%; background:var(--bg-soft); border:1px solid var(--border-strong); border-radius:var(--r-md); padding:11px 13px; font-family:inherit; font-size:15px; transition:border-color .2s}
-.field input:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
-.field .err{font-size:11.5px; color:var(--risk); height:16px; margin:4px 0 0}
-.demo-stage{position:relative; aspect-ratio:16/10; background:var(--bg-soft); border-bottom:1px solid var(--border)}
-.scene{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:36px; opacity:0; transition:opacity .5s cubic-bezier(.16,1,.3,1); pointer-events:none}
-.scene.show{opacity:1}
-.scene .si{width:58px; height:58px; border-radius:14px; display:grid; place-items:center; border:1px solid var(--border); background:var(--surface); color:var(--accent); margin-bottom:18px}
-.scene h4{font-size:21px; font-weight:700; margin:0 0 8px; letter-spacing:-.01em}
-.scene p{font-size:14.5px; color:var(--ink-2); max-width:40ch; margin:0}
-.toasts{position:fixed; right:22px; bottom:22px; z-index:90; display:flex; flex-direction:column; gap:10px; pointer-events:none}
-.toast{transform:translateX(130%); transition:transform .45s cubic-bezier(.16,1,.3,1); pointer-events:auto}
-.toast.show{transform:none}
-.toast .inner{display:flex; gap:11px; align-items:flex-start; background:var(--surface); border:1px solid var(--border); border-radius:var(--r-md); box-shadow:var(--shadow-lg); padding:13px 15px; min-width:250px; max-width:330px}
-.toast .ti{width:30px;height:30px;flex:0 0 auto;border-radius:8px;background:var(--opp);display:grid;place-items:center;color:#fff}
-.toast .tt{font-weight:700; font-size:13.5px}
-.toast .td{font-size:12.5px; color:var(--ink-2); margin-top:2px}
-body.lock{overflow:hidden}
+  /* ---------- section ---------- */
+  section{padding:90px 0;position:relative}
+  .eyebrow{color:var(--orange-2);font-weight:700;font-size:13px;letter-spacing:1.4px;text-transform:uppercase}
+  .h2{font-size:clamp(28px,3.6vw,42px);letter-spacing:-1px;margin:12px 0 0;font-weight:820;max-width:680px}
+  .lead{color:var(--muted);font-size:17px;max-width:620px;margin:16px 0 0}
 
-/* ============================================================
-   MOTION LAYER · fun, interactive, orange/white — enhancement only
-   ============================================================ */
-/* scroll progress */
-.progress{position:fixed; top:0; left:0; height:3px; width:0; z-index:60;
-  background:linear-gradient(90deg,var(--accent),#FF8A4D); box-shadow:0 0 12px rgba(245,69,27,.55); transition:width .12s linear}
+  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:48px}
+  @media(max-width:880px){.features{grid-template-columns:1fr}}
+  .card{position:relative;border-radius:var(--r);padding:26px;overflow:hidden;
+    background:var(--glass);border:1px solid var(--line);transition:transform .4s var(--ease),border-color .4s}
+  .card::before{content:"";position:absolute;inset:0;
+    background:radial-gradient(400px 200px at var(--mx,50%) var(--my,0%),rgba(255,106,0,.16),transparent 60%);
+    opacity:0;transition:opacity .4s}
+  .card:hover{transform:translateY(-6px);border-color:rgba(255,106,0,.4)}
+  .card:hover::before{opacity:1}
+  .ico{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;font-size:22px;
+    background:linear-gradient(135deg,rgba(255,106,0,.2),rgba(255,106,0,.05));border:1px solid var(--line);
+    box-shadow:0 8px 24px rgba(255,106,0,.15)}
+  .card h3{margin:18px 0 8px;font-size:19px;font-weight:750}
+  .card p{color:var(--muted);font-size:14.5px;margin:0}
 
-/* hero aurora blobs */
-.hero{position:relative; isolation:isolate}
-.blobs{position:absolute; inset:-12% -6% -6% -6%; z-index:-1; pointer-events:none; overflow:hidden}
-.blob{position:absolute; border-radius:50%; filter:blur(64px); opacity:.55; will-change:transform}
-.blob.b1{width:430px; height:430px; background:radial-gradient(circle,#FFC9B3,transparent 70%); top:-90px; left:-70px; animation:float1 17s ease-in-out infinite}
-.blob.b2{width:360px; height:360px; background:radial-gradient(circle,#FFB59B,transparent 70%); top:30px; right:-50px; animation:float2 21s ease-in-out infinite}
-.blob.b3{width:300px; height:300px; background:radial-gradient(circle,#FFE6DA,transparent 70%); bottom:-70px; left:34%; animation:float3 19s ease-in-out infinite}
-@keyframes float1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(44px,30px) scale(1.12)}}
-@keyframes float2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-52px,42px) scale(1.08)}}
-@keyframes float3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(34px,-32px) scale(1.14)}}
+  /* ---------- steps ---------- */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px;counter-reset:s}
+  @media(max-width:880px){.steps{grid-template-columns:1fr}}
+  .step{position:relative;padding:26px;border-radius:var(--r);background:var(--glass);border:1px solid var(--line)}
+  .step::before{counter-increment:s;content:"0" counter(s);position:absolute;top:18px;right:22px;
+    font-size:40px;font-weight:900;color:transparent;-webkit-text-stroke:1.4px rgba(255,106,0,.35)}
+  .step h3{margin:6px 0 8px;font-size:18px}
+  .step p{color:var(--muted);font-size:14.5px;margin:0}
 
-/* button sheen + magnetic readiness */
-.btn{position:relative; overflow:hidden; will-change:transform}
-.btn-primary::after{content:''; position:absolute; top:0; left:-130%; width:55%; height:100%;
-  background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent); transform:skewX(-18deg)}
-.btn-primary:hover::after{animation:sheen .75s ease}
-@keyframes sheen{from{left:-130%}to{left:170%}}
-.btn-primary:hover{transform:translateY(-2px)}
+  /* ---------- CTA / signup ---------- */
+  .signup{position:relative;border-radius:26px;padding:54px 40px;overflow:hidden;text-align:center;
+    background:linear-gradient(135deg,rgba(255,106,0,.16),rgba(204,79,0,.06));border:1px solid rgba(255,106,0,.3)}
+  .signup::after{content:"";position:absolute;inset:0;background:
+    radial-gradient(600px 300px at 50% -20%,rgba(255,106,0,.4),transparent 60%);pointer-events:none}
+  .signup h2{font-size:clamp(26px,3.4vw,40px);margin:0;letter-spacing:-1px;position:relative}
+  .signup p{color:#e9d9c8;margin:14px auto 0;max-width:480px;position:relative}
+  .form{position:relative;display:flex;gap:12px;justify-content:center;margin-top:28px;flex-wrap:wrap}
+  .form input{padding:15px 18px;border-radius:13px;border:1px solid rgba(255,255,255,.16);
+    background:rgba(0,0,0,.35);color:var(--ink);font:inherit;min-width:200px;outline:none;transition:.25s}
+  .form input:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(255,106,0,.15)}
+  .form .btn-primary{color:#160a02}
+  .formmsg{margin-top:16px;font-size:14px;color:var(--orange-2);min-height:20px;position:relative;font-weight:600}
 
-/* tilt targets */
-.tilt{transition:transform .3s cubic-bezier(.16,1,.3,1); transform-style:preserve-3d; will-change:transform}
+  /* ---------- footer ---------- */
+  footer{border-top:1px solid var(--line);padding:40px 0;color:var(--muted);font-size:13.5px}
+  .foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+  .foot a:hover{color:var(--orange-2)}
 
-/* nav underline + active */
-.nav-links a{position:relative}
-.nav-links a::after{content:''; position:absolute; left:0; bottom:-5px; height:2px; width:0; background:var(--accent); transition:width .25s cubic-bezier(.16,1,.3,1)}
-.nav-links a:hover::after,.nav-links a.active::after{width:100%}
-.nav-links a.active{color:var(--ink)}
-
-/* brand mark playful hover */
-.brand .mark{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
-.brand:hover .mark{transform:rotate(-8deg) scale(1.08)}
-
-/* live ticker */
-.ticker{overflow:hidden; background:var(--ink); border-bottom:1px solid var(--border); -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent); mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.ticker-track{display:inline-flex; align-items:center; padding:11px 0; white-space:nowrap; animation:scrollx 34s linear infinite; will-change:transform}
-.ticker:hover .ticker-track{animation-play-state:paused}
-.tk{display:inline-flex; align-items:center; gap:9px; padding:0 26px; font-size:12.5px; font-weight:500; color:rgba(255,255,255,.78)}
-.tk b{color:#fff; font-weight:700}
-.tk .d{width:6px; height:6px; border-radius:50%; background:var(--accent); box-shadow:0 0 8px rgba(245,69,27,.8)}
-@keyframes scrollx{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-
-/* spotlight on dark sections */
-.spotlight{position:relative}
-.spotlight::before{content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; transition:opacity .35s;
-  background:radial-gradient(380px circle at var(--mx,50%) var(--my,50%), rgba(245,69,27,.20), transparent 62%)}
-.spotlight:hover::before{opacity:1}
-
-/* reveal variants (spring) */
-html.js .reveal-l{opacity:0; transform:translateX(-44px); transition:opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1)}
-html.js .reveal-r{opacity:0; transform:translateX(44px); transition:opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1)}
-html.js .reveal-scale{opacity:0; transform:scale(.9) translateY(18px); transition:opacity .6s cubic-bezier(.16,1,.3,1), transform .65s cubic-bezier(.34,1.56,.64,1)}
-html.js .reveal-l.in,html.js .reveal-r.in,html.js .reveal-scale.in{opacity:1; transform:none}
-
-/* count-up pop */
-.pop{animation:pop .45s cubic-bezier(.34,1.56,.64,1)}
-@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.2)}100%{transform:scale(1)}}
-
-/* live feed enter + kpi flash */
-@keyframes insIn{from{opacity:0; transform:translateY(-12px) scale(.97)}to{opacity:1; transform:none}}
-.ins.enter{animation:insIn .55s cubic-bezier(.16,1,.3,1)}
-.kpi .val.flash{animation:flash .7s ease}
-@keyframes flash{0%{color:var(--accent); transform:scale(1.06)}100%{color:inherit; transform:scale(1)}}
-
-/* feature card glow */
-.feat:hover{border-color:var(--accent)}
-.feat .fic{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
-.feat:hover .fic{transform:rotate(-6deg) scale(1.1)}
-
-/* chip press */
-.chip{will-change:transform; transition:border-color .15s,color .15s,transform .12s}
-.chip:active{transform:scale(.95)}
-
-/* confetti */
-.confetti{position:fixed; width:9px; height:9px; z-index:95; pointer-events:none; border-radius:2px}
-
-/* ============================================================
-   COMPETITIVE UPGRADE LAYER — terminal · bento · pricing · faq · proof
-   ============================================================ */
-:root{ --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace; --term:#0E0F13; --term-2:#16181F; }
-
-/* hero star trust line */
-.stars{display:inline-flex; align-items:center; gap:10px; margin-top:18px; font-size:13px; color:var(--ink-2)}
-.stars .s{color:#FF9F1C; letter-spacing:2px; font-size:14px}
-.stars b{color:var(--ink); font-weight:700}
-
-/* ---------- DARK LIVE TERMINAL (real engine) ---------- */
-.pg.term{background:var(--term); border-color:#23252E; box-shadow:0 30px 80px -30px rgba(0,0,0,.5)}
-.pg.term .pg-bar{background:var(--term-2); border-bottom-color:#23252E}
-.pg.term .pg-bar .t{color:#E8E8EC; font-family:var(--mono); font-size:12.5px; letter-spacing:.02em}
-.pg.term .pg-bar .st{color:#7C7F8C; font-family:var(--mono); font-size:11px}
-.pg.term .pg-cols{grid-template-columns:1fr 1.1fr}
-.pg.term .pg-in{border-right-color:#23252E}
-.pg.term .pg-in label{color:#9AA0AE; font-family:var(--mono); font-size:11px; letter-spacing:.04em}
-.pg.term .pg-in label::before{content:'> '; color:var(--accent)}
-.pg.term textarea{background:#0A0B0E; border-color:#2A2D38; color:#EDEEF2; font-size:14.5px}
-.pg.term textarea::placeholder{color:#5A5E6B}
-.pg.term textarea:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(245,69,27,.18)}
-.pg.term .chip{background:#15171E; border-color:#2A2D38; color:#AEB2BE; font-family:var(--mono); font-size:11px}
-.pg.term .chip::before{content:'$ '; color:var(--accent)}
-.pg.term .chip:hover{border-color:var(--accent); color:#fff}
-.pg.term .pg-note{color:#6B6F7C; font-family:var(--mono)}
-.pg.term .pg-out{background:#0A0B0E; font-family:var(--mono)}
-.pg.term .pg-empty{color:#5A5E6B}
-.pg.term .pg-empty p{font-family:var(--font)}
-.term-prompt{color:#6B6F7C; font-size:12.5px; line-height:1.7}
-.term-prompt .c{color:var(--accent)}
-.term-line{display:flex; gap:10px; align-items:flex-start; padding:7px 0; border-bottom:1px dashed rgba(255,255,255,.06); animation:fadeUp .4s cubic-bezier(.16,1,.3,1) both}
-.term-line .ttag{flex:0 0 auto; font-size:10px; font-weight:700; letter-spacing:.06em; padding:2px 8px; border-radius:5px; margin-top:1px; font-family:var(--mono)}
-.term-line .ttx{font-family:var(--font); font-size:13.5px; line-height:1.5; color:#DEE0E6}
-.term-line .ttx b{color:#fff}
-.ttag.risk{background:rgba(225,29,72,.16); color:#FF6B8A}
-.ttag.opp{background:rgba(15,157,107,.16); color:#3FD89C}
-.ttag.insight{background:rgba(10,125,209,.18); color:#5BB8F5}
-.ttag.pattern{background:rgba(255,255,255,.1); color:#C4C8D2}
-.ttag.auto{background:rgba(109,74,255,.18); color:#A88CFF}
-.term-cursor{display:inline-block; width:8px; height:15px; background:var(--accent); margin-left:2px; animation:blink 1.1s steps(1) infinite; vertical-align:middle}
-.term-done{color:#3FD89C; font-family:var(--mono); font-size:11.5px; margin-bottom:4px}
-
-/* ---------- BENTO FEATURES ---------- */
-.bento{display:grid; grid-template-columns:repeat(6,1fr); gap:16px}
-.bento>*{border:1px solid var(--border); border-radius:var(--r-lg); padding:24px; background:var(--surface); box-shadow:var(--shadow-sm); transition:box-shadow .25s, transform .25s, border-color .25s; position:relative; overflow:hidden}
-.bento>*:hover{box-shadow:var(--shadow-md); transform:translateY(-3px); border-color:var(--accent)}
-.bento>:nth-child(1){grid-column:1/4; grid-row:1/3; background:linear-gradient(160deg,#fff, #FFF4EF)}
-.bento>:nth-child(2){grid-column:4/7}
-.bento>:nth-child(3){grid-column:4/7}
-.bento>:nth-child(4){grid-column:1/3}
-.bento>:nth-child(5){grid-column:3/5}
-.bento>:nth-child(6){grid-column:5/7}
-.bento .fic{width:44px; height:44px; border-radius:12px; display:grid; place-items:center; margin-bottom:16px; background:var(--accent-soft); color:var(--accent); transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
-.bento>*:hover .fic{transform:rotate(-7deg) scale(1.1)}
-.bento h3{font-size:18px; font-weight:700; letter-spacing:-.01em; margin:0 0 8px}
-.bento>:nth-child(1) h3{font-size:24px}
-.bento p{font-size:14px; color:var(--ink-2); margin:0; line-height:1.55}
-.bento .out{display:inline-flex; align-items:center; gap:6px; margin-top:14px; font-size:12.5px; font-weight:600; color:var(--accent)}
-.bento .spotline{margin-top:20px}
-.bento .spotline svg{width:100%; height:60px}
-
-/* ---------- TESTIMONIALS ---------- */
-.tgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
-.tcard{border:1px solid var(--border); border-radius:var(--r-lg); padding:26px; background:var(--surface); box-shadow:var(--shadow-sm); display:flex; flex-direction:column}
-.tcard .rate{color:#FF9F1C; letter-spacing:2px; font-size:14px; margin-bottom:14px}
-.tcard .q{font-size:15.5px; line-height:1.6; color:var(--ink); flex:1}
-.tcard .who{display:flex; align-items:center; gap:12px; margin-top:20px; padding-top:18px; border-top:1px solid var(--border)}
-.tcard .av{width:42px; height:42px; border-radius:50%; display:grid; place-items:center; font-weight:700; color:#fff; font-size:15px; background:linear-gradient(135deg,var(--accent),#FF8A4D)}
-.tcard .nm{font-weight:700; font-size:14px}
-.tcard .rl{font-size:12.5px; color:var(--ink-3)}
-
-/* ---------- PRICING ---------- */
-.price-toggle{display:inline-flex; align-items:center; gap:10px; margin:0 auto 36px; padding:5px; border:1px solid var(--border); border-radius:999px; background:var(--surface); box-shadow:var(--shadow-sm)}
-.price-toggle button{border:none; background:none; font:inherit; font-weight:600; font-size:13.5px; color:var(--ink-2); padding:8px 18px; border-radius:999px; cursor:pointer; transition:all .2s}
-.price-toggle button.on{background:var(--ink); color:#fff}
-.price-toggle .save{font-size:11px; font-weight:700; color:var(--opp); margin-left:2px}
-.pgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; align-items:stretch; max-width:1000px; margin:0 auto}
-.pcard{border:1px solid var(--border); border-radius:var(--r-xl); padding:30px; background:var(--surface); box-shadow:var(--shadow-sm); display:flex; flex-direction:column; position:relative; transition:transform .25s, box-shadow .25s}
-.pcard:hover{transform:translateY(-4px); box-shadow:var(--shadow-md)}
-.pcard.feat{border-color:var(--accent); box-shadow:0 20px 50px -22px rgba(245,69,27,.45); background:linear-gradient(180deg,#fff,#FFFaf8)}
-.pcard .ptag{position:absolute; top:-12px; left:50%; transform:translateX(-50%); background:var(--accent); color:#fff; font-size:11px; font-weight:700; letter-spacing:.04em; padding:5px 14px; border-radius:999px; white-space:nowrap}
-.pcard .pname{font-weight:700; font-size:16px}
-.pcard .pdesc{font-size:13px; color:var(--ink-3); margin-top:4px; min-height:34px}
-.pcard .pprice{font-size:42px; font-weight:800; letter-spacing:-.03em; margin:14px 0 2px}
-.pcard .pprice small{font-size:15px; font-weight:600; color:var(--ink-3)}
-.pcard .pper{font-size:12.5px; color:var(--ink-3)}
-.pcard ul{list-style:none; padding:0; margin:22px 0; display:flex; flex-direction:column; gap:11px; flex:1}
-.pcard li{display:flex; gap:9px; font-size:14px; color:var(--ink-2); align-items:flex-start}
-.pcard li svg{flex:0 0 auto; margin-top:2px; color:var(--opp)}
-
-/* ---------- TRUST / SECURITY STRIP ---------- */
-.trust{display:grid; grid-template-columns:repeat(4,1fr); gap:14px}
-.trust .ti{display:flex; align-items:center; gap:11px; padding:16px; border:1px solid var(--border); border-radius:var(--r-md); background:var(--surface)}
-.trust .ti .ic{width:34px;height:34px;flex:0 0 auto;border-radius:9px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
-.trust .ti .tt{font-weight:700; font-size:13px}
-.trust .ti .td{font-size:11.5px; color:var(--ink-3)}
-
-/* ---------- FAQ ---------- */
-.faq{max-width:760px; margin:0 auto}
-.faq-item{border:1px solid var(--border); border-radius:var(--r-md); background:var(--surface); margin-bottom:12px; overflow:hidden; transition:border-color .2s, box-shadow .2s}
-.faq-item.open{border-color:var(--accent); box-shadow:var(--shadow-sm)}
-.faq-q{width:100%; text-align:left; background:none; border:none; font:inherit; font-weight:600; font-size:16px; color:var(--ink); padding:18px 20px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:16px}
-.faq-q .pm{flex:0 0 auto; width:22px; height:22px; display:grid; place-items:center; color:var(--accent); transition:transform .3s}
-.faq-item.open .faq-q .pm{transform:rotate(45deg)}
-.faq-a{display:grid; grid-template-rows:0fr; transition:grid-template-rows .3s cubic-bezier(.16,1,.3,1)}
-.faq-item.open .faq-a{grid-template-rows:1fr}
-.faq-a .inner{overflow:hidden}
-.faq-a p{margin:0; padding:0 20px 18px; font-size:14.5px; color:var(--ink-2); line-height:1.6}
-
-/* ---------- responsive ---------- */
-@media (max-width:900px){
-  .hero-grid{grid-template-columns:1fr; gap:34px}
-  .hero{padding:92px 0 24px}
-  .app-2col{grid-template-columns:1fr}
-  .cov{grid-template-columns:1fr; padding:32px}
-  .feat-grid{grid-template-columns:1fr 1fr}
-  .pg-cols{grid-template-columns:1fr}
-  .pg.term .pg-cols{grid-template-columns:1fr}
-  .pg-in{border-right:0; border-bottom:1px solid var(--border)}
-  .pg.term .pg-in{border-right:0; border-bottom:1px solid #23252E}
-  .bento{grid-template-columns:1fr 1fr}
-  .bento>:nth-child(n){grid-column:auto; grid-row:auto}
-  .tgrid{grid-template-columns:1fr}
-  .pgrid{grid-template-columns:1fr; max-width:420px}
-  .pcard.feat{order:-1}
-  .trust{grid-template-columns:1fr 1fr}
-}
-@media (max-width:640px){
-  .wrap{padding:0 18px}
-  .nav-links{display:none}
-  .nav-cta .btn-ghost{display:none}   /* keep one clear primary action in the bar */
-  .bento{grid-template-columns:1fr}
-  .trust{grid-template-columns:1fr}
-  h1.hero-title{font-size:32px}
-  .proof-grid{grid-template-columns:1fr 1fr; gap:20px 12px}
-  .feat-grid{grid-template-columns:1fr}
-  section.block{padding:60px 0}
-  .kpis{grid-template-columns:1fr 1fr}
-  .kpis .kpi:last-child{display:none}
-  .cta{padding:44px 24px}
-  .cov-stats{gap:24px}
-}
-
-@media (prefers-reduced-motion:reduce){
-  *{animation:none !important; transition:none !important; scroll-behavior:auto !important}
-  html.js .reveal,html.js .reveal-l,html.js .reveal-r,html.js .reveal-scale{opacity:1 !important; transform:none !important}
-  .fade-up{opacity:1 !important; transform:none !important}
-  .blobs{display:none}
-}
+  /* scroll progress bar */
+  #prog{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+    background:linear-gradient(90deg,var(--orange-2),var(--orange));box-shadow:0 0 12px rgba(255,106,0,.7)}
 </style>
 </head>
-
 <body>
-
-<div class="progress" id="progress" aria-hidden="true"></div>
-
-<!-- ===================== NAV ===================== -->
-<header class="nav" id="nav">
-  <div class="wrap nav-inner">
-    <a class="brand" href="#top" aria-label="Lumen home">
-      <span class="mark">
-        <svg width="18" height="13" viewBox="0 0 36 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l3-8 6 16 3-8h3l2 4h5"/></svg>
-      </span>
-      Lumen<span class="dot">.</span>
-    </a>
-    <nav class="nav-links">
-      <a href="#playground">Live demo</a>
-      <a href="#features">Features</a>
-      <a href="#pricing">Pricing</a>
-      <a href="#faq">FAQ</a>
-    </nav>
-    <div class="nav-cta">
-      <a class="btn btn-ghost btn-sm" href="#playground">Try it free</a>
-      <a class="btn btn-primary btn-sm" href="#start" data-open="signup">Start free analysis</a>
-    </div>
+  <div id="prog"></div>
+  <div class="bg" aria-hidden="true">
+    <div class="grid"></div>
+    <div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
   </div>
-</header>
 
-<!-- ===================== HERO ===================== -->
-<section id="top" class="hero">
-  <div class="blobs" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
-  <div class="wrap hero-grid">
-    <!-- left: value prop -->
-    <div>
-      <span class="badge fade-up"><span class="live"><i class="pulse"></i><i></i></span> 24/7 Live Analysis Notepad</span>
-      <h1 class="hero-title fade-up" style="animation-delay:.06s">Your AI Business Analyst for Every Decision</h1>
-      <p class="hero-sub fade-up" style="animation-delay:.12s">
-        Capture notes, workflows, customer feedback, and ideas while AI continuously uncovers
-        risks, opportunities, bottlenecks, and growth insights — the moment you write them.
-      </p>
-      <div class="hero-cta fade-up" style="animation-delay:.18s">
-        <a class="btn btn-primary" href="#start" data-open="signup">Start Free Analysis</a>
-        <a class="btn btn-ghost" href="#" data-open="demo">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-          Watch Demo
-        </a>
-      </div>
-      <div class="hero-meta fade-up" style="animation-delay:.24s">
-        <span class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--opp)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> No credit card</span>
-        <span class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--opp)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Set up in 2 minutes</span>
-        <span class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--opp)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Cancel anytime</span>
-      </div>
-      <div class="stars fade-up" style="animation-delay:.3s"><span class="s">★★★★★</span> <span><b>4.9/5</b> from <b>500+</b> solo founders</span></div>
-    </div>
-
-    <!-- right: the product (a realistic dashboard) -->
-    <div class="fade-up" style="animation-delay:.1s; perspective:1200px">
-      <div class="app tilt" id="appCard" role="img" aria-label="Lumen workspace dashboard with live insights, KPIs and trends">
-        <div class="app-bar">
-          <div class="dots"><i></i><i></i><i></i></div>
-          <span class="app-url">app.lumen.ai/workspace</span>
-          <span class="app-live"><span class="ld"></span> Live</span>
+  <header>
+    <div class="wrap">
+      <nav>
+        <a class="logo" href="#"><span class="mark"></span> Lumen</a>
+        <div class="navlinks">
+          <a href="#features">Features</a>
+          <a href="#how">How it works</a>
+          <a href="#demo">Live demo</a>
+          <a class="nav-cta" href="#start">Start free</a>
         </div>
-        <div class="app-body">
-          <div class="app-side" aria-hidden="true">
-            <span class="si on"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
-            <span class="si"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-7"/></svg></span>
-            <span class="si"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9M12 7v5l3 2"/></svg></span>
-            <span class="si"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a7.97 7.97 0 0 0 0-6l1.6-1-2-3.4-1.9.8a8 8 0 0 0-5.2-3L11 0H7l-.9 1.4a8 8 0 0 0-5.2 3L-1 3.6"/></svg></span>
-          </div>
-          <div class="app-main">
-            <div class="app-head">
-              <div class="app-greet">Good morning, Alex<span>Lumen analyzed 312 signals overnight</span></div>
-              <span class="app-chip"><span class="ld"></span> Analyzing</span>
-            </div>
-
-            <div class="kpis">
-              <div class="kpi">
-                <div class="lbl">MRR</div><div class="val" id="kpiMrr">$48.2k</div><div class="chg up">▲ 12.4%</div>
-                <svg viewBox="0 0 100 28" preserveAspectRatio="none"><polyline points="0,22 14,20 28,21 42,15 56,16 70,9 84,11 100,4" fill="none" stroke="var(--opp)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </div>
-              <div class="kpi">
-                <div class="lbl">Churn</div><div class="val">3.1%</div><div class="chg down">▼ 0.4%</div>
-                <svg viewBox="0 0 100 28" preserveAspectRatio="none"><polyline points="0,8 14,10 28,9 42,14 56,12 70,17 84,16 100,20" fill="none" stroke="var(--risk)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </div>
-              <div class="kpi">
-                <div class="lbl">Active</div><div class="val" id="kpiActive">1,284</div><div class="chg up">▲ 86</div>
-                <svg viewBox="0 0 100 28" preserveAspectRatio="none"><polyline points="0,20 14,18 28,15 42,16 56,11 70,12 84,7 100,6" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </div>
-            </div>
-
-            <div class="app-2col">
-              <div id="liveFeed">
-                <div class="feed-h">Live insight feed</div>
-                <div class="ins risk">
-                  <div class="tag"><span style="width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block"></span> Risk detected</div>
-                  <div class="tx">Trial-to-paid conversion dropped 8% — most cancellations hit right after day 14.</div>
-                </div>
-                <div class="ins opp">
-                  <div class="tag"><span style="width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block"></span> Opportunity</div>
-                  <div class="tx">Enterprise leads convert 3.4× faster. Reallocating ad spend could lift MRR ~$6k/mo.</div>
-                </div>
-                <div class="ins insight">
-                  <div class="tag"><span style="width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block"></span> Pattern</div>
-                  <div class="tx">Support tickets about pricing rose 22% this week — sentiment turning before churn.</div>
-                </div>
-              </div>
-              <div>
-                <div class="chart-card">
-                  <div class="ch-h"><span class="ch-t">Revenue trend · 30d</span><span class="ch-v">+18.6%</span></div>
-                  <svg viewBox="0 0 200 64" preserveAspectRatio="none" style="width:100%;height:64px">
-                    <defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".22"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
-                    <path d="M0,50 L20,46 L40,48 L60,38 L80,40 L100,30 L120,32 L140,22 L160,24 L180,12 L200,8 L200,64 L0,64 Z" fill="url(#ag)"/>
-                    <path d="M0,50 L20,46 L40,48 L60,38 L80,40 L100,30 L120,32 L140,22 L160,24 L180,12 L200,8" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                </div>
-                <div class="auto-card">
-                  <div class="a-h"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7z"/></svg> Automation ready</div>
-                  <div class="a-t">Auto-send a day-12 check-in to trials showing low activation.</div>
-                  <button class="a-btn" type="button" data-open="signup">Enable</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      </nav>
     </div>
-  </div>
-</section>
+  </header>
 
-<!-- ===================== SOCIAL PROOF ===================== -->
-<div class="proof">
-  <div class="wrap">
-    <div class="proof-grid">
-      <div class="proof-item reveal"><div class="n" data-count="10000" data-suffix="+">10,000+</div><div class="l">Insights generated</div></div>
-      <div class="proof-item reveal"><div class="n"><span data-count="98" data-suffix="">98</span><span class="u">%</span></div><div class="l">Detection accuracy</div></div>
-      <div class="proof-item reveal"><div class="n" data-count="500" data-suffix="+">500+</div><div class="l">Solo entrepreneurs</div></div>
-      <div class="proof-item reveal"><div class="n">24<span class="u">/</span>7</div><div class="l">Continuous monitoring</div></div>
-    </div>
-  </div>
-</div>
-
-<!-- ===================== LIVE TICKER ===================== -->
-<div class="ticker" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></div>
-
-<!-- ===================== PLAYGROUND ===================== -->
-<section id="playground" class="block">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow">Live demo · runs the real engine, not a script</span>
-      <h2>See how the AI thinks</h2>
-      <p>Their demo is pre-recorded. This one isn't. Drop in a real business note and watch Lumen actually analyze it — live, in your browser.</p>
-    </div>
-
-    <div class="pg term reveal-scale">
-      <div class="pg-bar">
-        <span class="ld"></span>
-        <span class="t">lumen://live-analysis · session_01</span>
-        <span class="st" id="pgStatus">● idle · ready</span>
-      </div>
-      <div class="pg-cols">
-        <div class="pg-in">
-          <label for="pgText">business_note</label>
-          <textarea id="pgText" placeholder="e.g. Churn jumped last month. Most cancellations happen right after the free trial ends, and support tickets about pricing are up."></textarea>
-          <div class="chips" id="pgChips">
-            <button class="chip" type="button">Trial users are not converting to paid</button>
-            <button class="chip" type="button">My checkout API is timing out at peak hours</button>
-            <button class="chip" type="button">I spend hours every week tagging customer feedback</button>
-            <button class="chip" type="button">Revenue is flat but traffic keeps growing</button>
-          </div>
-          <div class="pg-run">
-            <button class="btn btn-primary" id="pgRun" type="button">Analyze with AI</button>
-            <button class="btn btn-ghost" id="pgClear" type="button">Clear</button>
-          </div>
-          <p class="pg-note">Runs on the Lumen engine · your note is analyzed, never stored.</p>
-        </div>
-        <div class="pg-out" id="pgOut">
-          <div class="pg-empty" id="pgEmpty">
-            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A7.5 7.5 0 0 0 4 14.5c.4.5.6 1.1.6 1.7V18a2 2 0 0 0 2 2M14.5 2A7.5 7.5 0 0 1 20 14.5c-.4.5-.6 1.1-.6 1.7V18a2 2 0 0 1-2 2M9 22h6M10 18h4"/></svg>
-            <p>Your analysis will appear here. Pick an example or write your own, then hit Analyze.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ===================== FEATURES (outcomes) ===================== -->
-<section id="features" class="block" style="background:var(--bg-soft); border-top:1px solid var(--border); border-bottom:1px solid var(--border)">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow">Outcomes, not features</span>
-      <h2>Every signal turned into a decision</h2>
-      <p>Lumen runs continuously so nothing in your business goes unnoticed — and every finding answers one question: what should I do next?</p>
-    </div>
-    <div class="bento" id="featGrid"><!-- injected --></div>
-  </div>
-</section>
-
-<!-- ===================== TESTIMONIALS ===================== -->
-<section class="block">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow">Loved by operators</span>
-      <h2>Solo founders who stopped flying blind</h2>
-      <p>Not day-traders chasing alpha — real solo entrepreneurs running real businesses on Lumen.</p>
-    </div>
-    <div class="tgrid">
-      <div class="tcard reveal">
-        <div class="rate">★★★★★</div>
-        <p class="q">"Lumen caught a churn spike <b>two weeks</b> before I'd have noticed it in Stripe. That one alert paid for the whole year."</p>
-        <div class="who"><div class="av">M</div><div><div class="nm">Maya R.</div><div class="rl">Founder, Inkwell (SaaS)</div></div></div>
-      </div>
-      <div class="tcard reveal" style="transition-delay:.08s">
-        <div class="rate">★★★★★</div>
-        <p class="q">"It's like having an analyst on call. I paste my messy notes and get back <b>exactly what to do next</b> — not a dashboard to interpret."</p>
-        <div class="who"><div class="av">D</div><div><div class="nm">Daniel K.</div><div class="rl">Independent consultant</div></div></div>
-      </div>
-      <div class="tcard reveal" style="transition-delay:.16s">
-        <div class="rate">★★★★★</div>
-        <p class="q">"The bottleneck it flagged in my onboarding flow was quietly costing me <b>~30% of trials</b>. Fixed it in a day."</p>
-        <div class="who"><div class="av">P</div><div><div class="nm">Priya S.</div><div class="rl">Indie maker</div></div></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ===================== COVERAGE ===================== -->
-<section id="coverage" class="block">
-  <div class="wrap">
-    <div class="cov reveal spotlight">
+  <main class="wrap">
+    <!-- HERO -->
+    <div class="hero" id="demo">
       <div>
-        <span class="eyebrow" style="color:rgba(255,255,255,.55)">What Lumen watches</span>
-        <h3 style="font-size:28px;font-weight:800;letter-spacing:-.025em;margin:12px 0 24px;color:#fff">Four sources.<br>One continuous analyst.</h3>
-        <div class="cov-list" id="covList">
-          <button class="cov-item on" data-lane="0"><span class="nm">Notes &amp; ideas</span><span class="no">01</span></button>
-          <button class="cov-item" data-lane="1"><span class="nm">Workflows</span><span class="no">02</span></button>
-          <button class="cov-item" data-lane="2"><span class="nm">Customer feedback</span><span class="no">03</span></button>
-          <button class="cov-item" data-lane="3"><span class="nm">APIs &amp; data</span><span class="no">04</span></button>
+        <span class="badge"><span class="live"></span> Always on · analysing in real time</span>
+        <h1 id="headline"></h1>
+        <p class="sub">Type a thought, a worry, a half-formed idea. Lumen reads it the instant you write it and surfaces the patterns, risks, opportunities and automations a co-founder would — minus the co-founder.</p>
+        <div class="cta-row">
+          <button class="btn btn-primary" onclick="document.getElementById('start').scrollIntoView()">Start free — no card ↗</button>
+          <a class="btn btn-ghost" href="#pad">Try the live notepad</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>24/7</b><span>Always analysing</span></div>
+          <div class="stat"><b>&lt;1s</b><span>To first insight</span></div>
+          <div class="stat"><b>0</b><span>Meetings required</span></div>
         </div>
       </div>
-      <div class="cov-panel" id="covPanel"><!-- injected --></div>
+
+      <!-- live notepad -->
+      <div class="demo" id="pad">
+        <div class="demo-inner">
+          <div class="demo-bar">
+            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+            <span class="demo-title">lumen · live-notepad.md</span>
+            <span class="demo-live"><i></i> Live</span>
+          </div>
+          <div class="pad">
+            <label for="note">Your note</label>
+            <textarea id="note" placeholder="e.g. Customers keep cancelling right after the trial ends…"></textarea>
+            <div class="chips" id="chips">
+              <span class="chip">Trial users keep churning</span>
+              <span class="chip">API keeps timing out at peak</span>
+              <span class="chip">I spend hours tagging feedback</span>
+              <span class="chip">Traffic is up but revenue is flat</span>
+            </div>
+            <div class="analysis" id="analysis"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- marquee -->
+  <div class="marquee">
+    <div class="track">
+      <span>Patterns</span><span>Risks</span><span>Opportunities</span><span>Automations</span><span>Insights</span><span>Early warnings</span>
+      <span>Patterns</span><span>Risks</span><span>Opportunities</span><span>Automations</span><span>Insights</span><span>Early warnings</span>
     </div>
   </div>
-</section>
 
-<!-- ===================== PRICING ===================== -->
-<section id="pricing" class="block" style="background:var(--bg-soft);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
-  <div class="wrap" style="text-align:center">
-    <div class="sec-head reveal" style="margin-bottom:22px">
-      <span class="eyebrow">Pricing</span>
-      <h2>Start free. Upgrade when it pays for itself.</h2>
-      <p>No credit card to start. Cancel in one click — your data always stays yours.</p>
-    </div>
-    <div class="price-toggle reveal" id="priceToggle">
-      <button class="on" type="button" data-bill="mo">Monthly</button>
-      <button type="button" data-bill="yr">Yearly <span class="save">–20%</span></button>
-    </div>
-    <div class="pgrid reveal">
-      <div class="pcard">
-        <div class="pname">Starter</div>
-        <div class="pdesc">For trying Lumen on real work.</div>
-        <div class="pprice" data-mo="$0" data-yr="$0">$0</div>
-        <div class="pper">free forever</div>
-        <ul>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> 25 AI analyses / month</li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Core risk &amp; opportunity detection</li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Weekly insight digest</li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> 1 workspace</li>
-        </ul>
-        <a class="btn btn-ghost btn-block" href="#" data-open="signup">Start free</a>
-      </div>
-      <div class="pcard feat">
-        <div class="ptag">MOST POPULAR</div>
-        <div class="pname">Pro</div>
-        <div class="pdesc">For the working solo founder.</div>
-        <div class="pprice" data-mo="$19" data-yr="$15">$19</div>
-        <div class="pper">/mo · billed monthly</div>
-        <ul>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> <b>Unlimited</b> AI analyses</li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> All 6 engines + 24/7 monitoring</li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Real-time risk &amp; churn alerts</li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Integrations + automation recipes</li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Priority support</li>
-        </ul>
-        <a class="btn btn-primary btn-block" href="#" data-open="signup">Start free analysis</a>
-      </div>
-      <div class="pcard">
-        <div class="pname">Scale</div>
-        <div class="pdesc">For solos running multiple ventures.</div>
-        <div class="pprice" data-mo="$49" data-yr="$39">$49</div>
-        <div class="pper">/mo · billed monthly</div>
-        <ul>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Everything in Pro</li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Multiple workspaces</li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> API access + custom automations</li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> White-glove onboarding</li>
-        </ul>
-        <a class="btn btn-ghost btn-block" href="#" data-open="signup">Start free</a>
-      </div>
-    </div>
-
-    <div class="trust reveal" style="max-width:1000px;margin:42px auto 0">
-      <div class="ti"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div style="text-align:left"><div class="tt">Bank-grade encryption</div><div class="td">AES-256 at rest &amp; in transit</div></div></div>
-      <div class="ti"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div><div style="text-align:left"><div class="tt">Never trains on your data</div><div class="td">Your notes stay yours, always</div></div></div>
-      <div class="ti"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><div style="text-align:left"><div class="tt">99.9% uptime</div><div class="td">Monitoring that never blinks</div></div></div>
-      <div class="ti"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg></div><div style="text-align:left"><div class="tt">GDPR &amp; SOC 2-ready</div><div class="td">Privacy-first by default</div></div></div>
-    </div>
-  </div>
-</section>
-
-<!-- ===================== FAQ ===================== -->
-<section id="faq" class="block">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow">FAQ</span>
-      <h2>Questions, answered</h2>
-    </div>
-    <div class="faq reveal" id="faqList">
-      <div class="faq-item">
-        <button class="faq-q" type="button">Is this only for crypto traders?<span class="pm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>
-        <div class="faq-a"><div class="inner"><p>Not at all. Lumen is built for solo entrepreneurs of every kind — SaaS founders, consultants, makers, shop owners. It analyzes the notes, customer feedback, workflows, and metrics you already work with, not just market tickers.</p></div></div>
+    <!-- FEATURES -->
+    <section id="features">
+      <div class="reveal"><span class="eyebrow">Built for an audience of one</span>
+        <h2 class="h2">A second brain that never clocks out</h2>
+        <p class="lead">Solo entrepreneurs don't have an analyst, a strategist, or a 2am sounding board. Lumen is all three, watching every note you take.</p></div>
+      <div class="features">
+        <div class="card reveal"><div class="ico">⚡</div><h3>Instant analysis</h3><p>The moment you stop typing, Lumen reads the note and returns concrete findings — no button, no wait, no prompt-engineering.</p></div>
+        <div class="card reveal"><div class="ico">🎯</div><h3>Patterns &amp; risks</h3><p>It connects today's note to last week's, flags what's quietly trending the wrong way, and tells you what to act on first.</p></div>
+        <div class="card reveal"><div class="ico">🤖</div><h3>Automation radar</h3><p>Every repetitive, soul-draining task you mention gets flagged as an automation candidate, ranked by the hours it'll give back.</p></div>
+        <div class="card reveal"><div class="ico">🔔</div><h3>Early warnings</h3><p>Churn, latency, cash-flow wobbles — Lumen catches the signal weeks before it shows up in a dashboard.</p></div>
+        <div class="card reveal"><div class="ico">🌙</div><h3>24/7, literally</h3><p>Jot an idea at midnight and the analysis is waiting before your coffee. It never sleeps, so you finally can.</p></div>
+        <div class="card reveal"><div class="ico">🔒</div><h3>Yours alone</h3><p>Your notes are your edge. No training on your data, no team to manage, no noise — just you and a sharper version of your thinking.</p></div>
       </div>
-      <div class="faq-item">
-        <button class="faq-q" type="button">Is my data used to train AI models?<span class="pm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>
-        <div class="faq-a"><div class="inner"><p>Never. Your notes are analyzed to generate your insights and then stay yours. We don't train models on your content, and the live demo on this page runs entirely in your browser.</p></div></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q" type="button">How fast can I get value?<span class="pm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>
-        <div class="faq-a"><div class="inner"><p>About two minutes. There's nothing to install — paste a note and Lumen returns risks, opportunities, and next steps immediately. Try it in the live demo above without signing up.</p></div></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q" type="button">Do I need to connect my tools first?<span class="pm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>
-        <div class="faq-a"><div class="inner"><p>No. Start by writing or pasting notes. When you're ready for 24/7 monitoring, connect integrations (Stripe, your APIs, feedback tools) so Lumen can watch them continuously and alert you.</p></div></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q" type="button">Can I cancel anytime?<span class="pm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>
-        <div class="faq-a"><div class="inner"><p>Yes. The Starter plan is free forever, and paid plans cancel in one click — no emails, no retention maze. You keep access until the end of your billing period.</p></div></div>
-      </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<!-- ===================== FINAL CTA ===================== -->
-<section id="start" class="block" style="padding-top:0">
-  <div class="wrap">
-    <div class="cta reveal spotlight">
-      <h2>Stop guessing.<br>Start operating.</h2>
-      <p>A 24/7 analyst that never sleeps, never misses a signal, and turns the notes you already take into your next best move.</p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="#" data-open="signup">Start Free Analysis</a>
-        <a class="btn btn-ghost" href="#" data-open="demo" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.35)">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Watch Demo
-        </a>
+    <!-- HOW -->
+    <section id="how">
+      <div class="reveal"><span class="eyebrow">How it works</span>
+        <h2 class="h2">Three steps. Zero ceremony.</h2></div>
+      <div class="steps">
+        <div class="step reveal"><h3>Write it down</h3><p>Open the notepad and dump the thought exactly as it lives in your head. Messy is fine — that's the point.</p></div>
+        <div class="step reveal"><h3>Watch it analyse</h3><p>Within a second, findings stream in — tagged as patterns, risks, opportunities or automations.</p></div>
+        <div class="step reveal"><h3>Act with clarity</h3><p>You leave with a ranked next move instead of a vague worry. Close the tab; Lumen keeps watching.</p></div>
       </div>
-      <p class="fine">No credit card · Set up in 2 minutes · Cancel anytime</p>
+    </section>
+
+    <!-- SIGNUP -->
+    <section id="start">
+      <div class="signup reveal">
+        <h2>Give your business a 24/7 analyst</h2>
+        <p>Join the founders who replaced second-guessing with a notepad that thinks back. Free to start — no card, no meeting, no catch.</p>
+        <form class="form" id="signupForm" onsubmit="return false">
+          <input id="su-name" type="text" placeholder="Your name" autocomplete="name" required />
+          <input id="su-email" type="email" placeholder="you@founder.com" autocomplete="email" required />
+          <button class="btn btn-primary" id="su-btn" type="submit">Claim early access ↗</button>
+        </form>
+        <div class="formmsg" id="su-msg"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="wrap foot">
+      <div class="logo" style="font-size:16px"><span class="mark" style="width:24px;height:24px"></span> Lumen</div>
+      <div>24/7 live analysis notepad for solo entrepreneurs</div>
+      <div>© 2026 Lumen · <a href="#start">Start free</a></div>
     </div>
-  </div>
-</section>
-
-<!-- ===================== FOOTER ===================== -->
-<footer>
-  <div class="wrap foot">
-    <a class="brand" href="#top">
-      <span class="mark"><svg width="18" height="13" viewBox="0 0 36 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l3-8 6 16 3-8h3l2 4h5"/></svg></span>
-      Lumen<span class="dot">.</span>
-    </a>
-    <nav class="foot-links">
-      <a href="#playground">Live demo</a>
-      <a href="#features">Features</a>
-      <a href="#coverage">What it watches</a>
-      <a href="#start" data-open="signup">Start free</a>
-    </nav>
-    <span class="cp">© 2026 Lumen Labs</span>
-  </div>
-</footer>
-
-<!-- ===================== SIGNUP MODAL ===================== -->
-<div class="modal" id="mSignup" role="dialog" aria-modal="true" aria-label="Create your workspace">
-  <div class="scrim" data-close-modal></div>
-  <div class="box" style="max-width:440px">
-    <div class="card" style="padding:30px">
-      <button class="m-close" data-close-modal aria-label="Close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <div id="signupForm">
-        <span class="eyebrow">Start free</span>
-        <h3 style="font-size:25px;font-weight:800;letter-spacing:-.02em;margin:10px 0 6px">Create your workspace</h3>
-        <p style="font-size:14px;color:var(--ink-2);margin:0 0 22px">Get your first insights in under two minutes. No credit card required.</p>
-        <div class="field"><label for="suName">Your name</label><input id="suName" type="text" autocomplete="name" placeholder="Alex Rivera"><p class="err" data-msg="suName"></p></div>
-        <div class="field"><label for="suEmail">Work email</label><input id="suEmail" type="email" autocomplete="email" placeholder="you@company.com"><p class="err" data-msg="suEmail"></p></div>
-        <button class="btn btn-primary btn-block" id="suSubmit" type="button" style="margin-top:6px">Create my workspace</button>
-        <p style="font-size:11.5px;color:var(--ink-3);text-align:center;margin:16px 0 0">By continuing you agree to the Terms &amp; Privacy Policy</p>
-      </div>
-      <div id="signupDone" style="display:none;text-align:center;padding:6px 0">
-        <div id="doneBurst" style="width:60px;height:60px;margin:0 auto 18px;display:grid;place-items:center;background:var(--opp);border-radius:50%"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
-        <h3 id="doneName" style="font-size:25px;font-weight:800;margin:0 0 8px">You are all set!</h3>
-        <p style="font-size:14px;color:var(--ink-2);margin:0 0 22px">Your workspace is being prepared. Analysis has started in the background — your first insights will be ready when you log in.</p>
-        <button class="btn btn-ghost btn-block" data-close-modal type="button">Done</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ===================== DEMO MODAL ===================== -->
-<div class="modal" id="mDemo" role="dialog" aria-modal="true" aria-label="Product demo">
-  <div class="scrim" data-close-modal></div>
-  <div class="box" style="max-width:720px">
-    <div class="card" style="overflow:hidden">
-      <button class="m-close" data-close-modal aria-label="Close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <div class="demo-stage" id="demoStage"></div>
-      <div style="display:flex;align-items:center;gap:14px;padding:14px 18px">
-        <button id="demoPlay" type="button" aria-label="Play or pause" style="width:42px;height:42px;flex:0 0 auto;border:none;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;cursor:pointer"><svg id="ppIcon" width="17" height="17" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></button>
-        <div style="flex:1;height:5px;border-radius:999px;background:var(--bg-sunk);overflow:hidden"><div id="demoFill" style="height:100%;width:0;background:var(--accent);transition:width .3s"></div></div>
-        <div id="demoDots" style="display:flex;gap:7px"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="toasts" id="toasts"></div>
+  </footer>
 
 <script>
+/* ---------- staggered headline ---------- */
 (function(){
-  "use strict";
-  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* ---------- nav solid on scroll ---------- */
-  var nav = document.getElementById('nav');
-  function onScroll(){ nav.classList.toggle('scrolled', window.scrollY > 16); }
-  onScroll(); addEventListener('scroll', onScroll, {passive:true});
-
-  /* ---------- count-up ---------- */
-  function fmt(n){ return n >= 1000 ? n.toLocaleString('en-US') : String(n); }
-  function countUp(el){
-    var raw = el.querySelector('[data-count]') || el;
-    var node = el.hasAttribute('data-count') ? el : (el.querySelector('[data-count]'));
-    if(!node) return;
-    var target = +node.getAttribute('data-count'), suffix = node.getAttribute('data-suffix') || '';
-    if(reduced){ node.textContent = fmt(target)+suffix; return; }
-    var dur = 1400, start = performance.now();
-    (function tick(t){
-      var p = Math.min((t-start)/dur,1), e = 1-Math.pow(1-p,3);
-      node.textContent = fmt(Math.round(target*e))+suffix;
-      if(p<1) requestAnimationFrame(tick);
-      else { node.style.display='inline-block'; node.classList.add('pop'); }
-    })(start);
-  }
-
-  /* ---------- scroll reveals (progressive enhancement only) ----------
-     Content is visible by default via CSS. JS hides .reveal (html.js) then
-     un-hides on intersect. A load + timeout safety net guarantees nothing
-     ever stays hidden, even if the observer fails. */
-  var REVEAL_SEL = '.reveal, .reveal-l, .reveal-r, .reveal-scale';
-  var revealEls = [].slice.call(document.querySelectorAll(REVEAL_SEL));
-  function show(el){ el.classList.add('in'); if(el.querySelector('[data-count]')||el.hasAttribute('data-count')) countUp(el); }
-  function showAll(){ revealEls.forEach(show); }
-  if('IntersectionObserver' in window && !reduced){
-    var io = new IntersectionObserver(function(entries){
-      entries.forEach(function(e){ if(e.isIntersecting){ show(e.target); io.unobserve(e.target); } });
-    }, {threshold:.12, rootMargin:'0px 0px -8% 0px'});
-    revealEls.forEach(function(el){ io.observe(el); });
-  } else { showAll(); }
-  addEventListener('load', function(){ setTimeout(showAll, 1500); });   // safety net
-
-  /* ---------- features (outcome-focused) ---------- */
-  var FEATURES = [
-    {ic:'M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6', h:'Detect Revenue Leaks',
-     p:'Lumen watches MRR, refunds, and failed payments together — so the dollars quietly slipping out the bottom of your funnel surface before the month closes.', out:'Recover revenue you didn’t know you were losing'},
-    {ic:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75', h:'Spot Churn Before It Happens',
-     p:'Sentiment shifts and usage dips get caught weeks early, with the exact accounts at risk — so you save the customer instead of reading the post-mortem.', out:'Save at-risk accounts while there’s still time'},
-    {ic:'M3 12a9 9 0 1 0 9-9M12 7v5l3 2', h:'Find Workflow Bottlenecks',
-     p:'Lumen maps how work actually flows and pinpoints the one step where momentum stalls, with a fix you can apply in a click — not a vague “optimize ops”.', out:'Cut the delay that’s slowing every deal'},
-    {ic:'M22 12h-4l-3 9L9 3l-3 9H2', h:'Monitor APIs Automatically',
-     p:'Integrations, latency, and error rates are watched 24/7. A latency spike or silent failure reaches you before it reaches a customer at checkout.', out:'Never get blindsided by a silent outage'},
-    {ic:'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11', h:'Turn Notes Into Decisions',
-     p:'Every note you jot is read in context against the rest of your business and returned as a recommendation grounded in your numbers — not generic advice.', out:'Walk away from each note knowing the next move'},
-    {ic:'M13 2L3 14h7l-1 8 10-12h-7z', h:'Automate Repetitive Analysis',
-     p:'Tagging feedback, scanning dashboards, watching metrics — anything you’d check on a schedule, Lumen runs for you and pings you only when it matters.', out:'Reclaim hours every week, on autopilot'}
-  ];
-  var fg = document.getElementById('featGrid');
-  fg.innerHTML = FEATURES.map(function(f, i){
-    var vis = i===0 ? '<div class="spotline"><svg viewBox="0 0 300 60" preserveAspectRatio="none">'+
-        '<defs><linearGradient id="bentoG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".26"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>'+
-        '<path d="M0,46 L40,42 L80,44 L120,30 L160,34 L200,20 L240,24 L300,7 L300,60 L0,60 Z" fill="url(#bentoG)"/>'+
-        '<path d="M0,46 L40,42 L80,44 L120,30 L160,34 L200,20 L240,24 L300,7" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' : '';
-    return '<div class="reveal-scale" style="transition-delay:'+(i%3*0.06)+'s">'+
-      '<div class="fic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+f.ic+'"/></svg></div>'+
-      '<h3>'+f.h+'</h3><p>'+f.p+'</p>'+
-      '<span class="out">'+f.out+' <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>'+ vis +
-    '</div>';
-  }).join('');
-  // observe the freshly-injected feature cards
-  [].slice.call(fg.querySelectorAll('.reveal-scale')).forEach(function(el){
-    revealEls.push(el);
-    if('IntersectionObserver' in window && !reduced){ io.observe(el); } else { show(el); }
+  var words = ["24/7","live","analysis","notepad","for","solo","entrepreneurs"];
+  var grad = {"24/7":1,"live":1,"analysis":1};
+  var h = document.getElementById('headline');
+  words.forEach(function(w,i){
+    var s=document.createElement('span');
+    s.className='word'+(grad[w]?' grad':'');
+    s.textContent=w;
+    s.style.animationDelay=(0.15+i*0.09)+'s';
+    h.appendChild(s);
   });
-
-  /* ---------- coverage panel ---------- */
-  var lanes = [
-    {t:'Notes & ideas', d:'Capture a thought and Lumen analyzes it instantly — tagging it, linking it to past notes, and surfacing what it means in context.', a:'10k+', b:'insights generated', c:'0.8s', e:'avg analysis time'},
-    {t:'Workflows', d:'Watches how work actually flows and flags the exact step where momentum stalls, with a fix you can apply in one click.', a:'24/7', b:'continuous watch', c:'41%', e:'bottlenecks caught'},
-    {t:'Customer feedback', d:'Reads every note, ticket, and review to surface recurring themes and sentiment shifts before they turn into churn.', a:'98%', b:'tagging accuracy', c:'3.5h', e:'saved each week'},
-    {t:'APIs & data', d:'Monitors your integrations and metrics in real time, alerting you the moment something drifts from normal.', a:'99.9%', b:'uptime watched', c:'p95', e:'latency tracked'}
-  ];
-  var covPanel = document.getElementById('covPanel');
-  function renderLane(i){
-    var L = lanes[i];
-    covPanel.innerHTML =
-      '<h3>'+L.t+'</h3><p>'+L.d+'</p>'+
-      '<div class="cov-stats"><div class="s acc"><div class="v">'+L.a+'</div><div class="l">'+L.b+'</div></div>'+
-      '<div class="s"><div class="v">'+L.c+'</div><div class="l">'+L.e+'</div></div></div>';
-  }
-  var covBtns = [].slice.call(document.querySelectorAll('.cov-item'));
-  function activateLane(i){
-    covBtns.forEach(function(b,k){ b.classList.toggle('on', k===i); });
-    renderLane(i);
-  }
-  covBtns.forEach(function(b,i){
-    b.addEventListener('click', function(){ activateLane(i); });
-    b.addEventListener('mouseenter', function(){ activateLane(i); });
-  });
-  renderLane(0);
-
-  /* ---------- toasts ---------- */
-  var toastWrap = document.getElementById('toasts');
-  function toast(title, desc){
-    var t = document.createElement('div'); t.className = 'toast';
-    t.innerHTML = '<div class="inner"><div class="ti"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div><div><div class="tt">'+title+'</div>'+(desc?'<div class="td">'+desc+'</div>':'')+'</div></div>';
-    toastWrap.appendChild(t);
-    requestAnimationFrame(function(){ t.classList.add('show'); });
-    setTimeout(function(){ t.classList.remove('show'); setTimeout(function(){ t.remove(); }, 480); }, 3600);
-  }
-
-  /* ---------- modals ---------- */
-  var openEl = null;
-  function openModal(id){
-    var m = document.getElementById(id); if(!m) return;
-    if(id==='mSignup'){ document.getElementById('signupForm').style.display=''; document.getElementById('signupDone').style.display='none'; }
-    m.classList.add('open'); document.body.classList.add('lock'); openEl = m;
-    if(id==='mDemo') startDemo();
-    var f = m.querySelector('input,button'); if(f) setTimeout(function(){ try{f.focus();}catch(e){} }, 130);
-  }
-  function closeModal(){ if(!openEl) return; if(openEl.id==='mDemo') stopDemo(); openEl.classList.remove('open'); document.body.classList.remove('lock'); openEl=null; }
-  document.querySelectorAll('[data-open]').forEach(function(el){
-    el.addEventListener('click', function(e){ e.preventDefault(); openModal(el.getAttribute('data-open')==='demo'?'mDemo':'mSignup'); });
-  });
-  document.querySelectorAll('[data-close-modal]').forEach(function(el){ el.addEventListener('click', closeModal); });
-  addEventListener('keydown', function(e){ if(e.key==='Escape') closeModal(); });
-
-  /* ---------- signup (POSTs to backend, gracefully falls back) ---------- */
-  var suName = document.getElementById('suName'), suEmail = document.getElementById('suEmail');
-  function setErr(input, key, msg){ document.querySelector('[data-msg="'+key+'"]').textContent = msg||''; input.style.borderColor = msg?'var(--risk)':''; }
-  document.getElementById('suSubmit').addEventListener('click', function(){
-    var ok = true;
-    if(!suName.value.trim()){ setErr(suName,'suName','Please enter your name'); ok=false; } else setErr(suName,'suName','');
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(suEmail.value.trim())){ setErr(suEmail,'suEmail','Enter a valid email address'); ok=false; } else setErr(suEmail,'suEmail','');
-    if(!ok) return;
-    var btn = this, name = suName.value.trim(), email = suEmail.value.trim();
-    btn.disabled = true; btn.textContent = 'Creating workspace…';
-    function done(){
-      btn.disabled = false; btn.textContent = 'Create my workspace';
-      document.getElementById('signupForm').style.display='none';
-      document.getElementById('signupDone').style.display='';
-      document.getElementById('doneName').textContent = 'You are all set, ' + name.split(' ')[0] + '!';
-      toast('Workspace created', 'Analysis started in the background.');
-      suName.value=''; suEmail.value='';
-      var burst = document.getElementById('doneBurst');
-      if(burst){ var b = burst.getBoundingClientRect(); confetti(b.left+b.width/2, b.top+b.height/2); }
-    }
-    fetch('/api/signup', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name:name, email:email})})
-      .then(function(r){ return r.json(); }).then(done).catch(done);   // works even offline / static
-  });
-  [suName, suEmail].forEach(function(i){ i.addEventListener('keydown', function(e){ if(e.key==='Enter') document.getElementById('suSubmit').click(); }); });
-
-  /* ---------- demo player ---------- */
-  var scenes = [
-    {ic:'M3 7h18M3 12h18M3 17h18', h:'1 · Capture everything', p:'Jot notes, paste data, connect your tools. No structure required — just start writing.'},
-    {ic:'M3 12a9 9 0 1 0 9-9M12 7v5l3 2', h:'2 · Analyzes 24/7', p:'Lumen continuously reads your activity, learning how your business actually runs in real time.'},
-    {ic:'M3 17l6-6 4 4 8-8M14 7h7v7', h:'3 · Opportunities surface', p:'Hidden revenue, retention wins, and growth levers appear the moment the data supports them.'},
-    {ic:'M12 9v4M12 17h.01M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z', h:'4 · Risks flagged early', p:'Bottlenecks, churn signals, and failing integrations get caught before they grow.'},
-    {ic:'M13 2L3 14h7l-1 8 10-12h-7z', h:'5 · One-click automation', p:'Turn repetitive work into automations that run themselves — and watch the hours add up.'}
-  ];
-  var demoStage = document.getElementById('demoStage'), demoDots = document.getElementById('demoDots'),
-      demoFill = document.getElementById('demoFill'), ppIcon = document.getElementById('ppIcon');
-  var dIdx=0, dTimer=null, dPlaying=false, segMs=3400;
-  function buildDemo(){
-    demoStage.innerHTML=''; demoDots.innerHTML='';
-    scenes.forEach(function(s,i){
-      var d = document.createElement('div'); d.className='scene'+(i===0?' show':'');
-      d.innerHTML='<div class="si"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+s.ic+'"/></svg></div><h4>'+s.h+'</h4><p>'+s.p+'</p>';
-      demoStage.appendChild(d);
-      var dot = document.createElement('button'); dot.type='button'; dot.setAttribute('aria-label','Go to step '+(i+1));
-      dot.style.cssText='width:8px;height:8px;border:none;border-radius:50%;cursor:pointer;transition:all .2s;background:'+(i===0?'var(--accent)':'var(--border-strong)')+';transform:scale('+(i===0?1.3:1)+')';
-      dot.addEventListener('click', function(){ goScene(i,true); });
-      demoDots.appendChild(dot);
-    });
-  }
-  function showScene(i){
-    [].forEach.call(demoStage.querySelectorAll('.scene'), function(s,k){ s.classList.toggle('show', k===i); });
-    [].forEach.call(demoDots.querySelectorAll('button'), function(d,k){ d.style.background = k===i?'var(--accent)':'var(--border-strong)'; d.style.transform='scale('+(k===i?1.3:1)+')'; });
-    demoFill.style.width = ((i+1)/scenes.length*100)+'%';
-  }
-  function goScene(i,manual){ dIdx=(i+scenes.length)%scenes.length; showScene(dIdx); if(manual&&dPlaying) restartTimer(); }
-  function restartTimer(){ if(dTimer) clearTimeout(dTimer); if(!dPlaying) return; dTimer=setTimeout(advance, segMs); }
-  function advance(){ dIdx=(dIdx+1)%scenes.length; showScene(dIdx); restartTimer(); }
-  function setPlay(on){ dPlaying=on; ppIcon.innerHTML = on?'<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>':'<path d="M8 5v14l11-7z"/>'; if(on) restartTimer(); else if(dTimer) clearTimeout(dTimer); }
-  function startDemo(){ buildDemo(); dIdx=0; showScene(0); if(!reduced) setPlay(true); }
-  function stopDemo(){ setPlay(false); }
-  document.getElementById('demoPlay').addEventListener('click', function(){ setPlay(!dPlaying); });
-
-  /* ---------- live analysis engine (client fallback mirrors the server) ---------- */
-  var KIND_ICONS = {
-    insight:'M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1h6c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z',
-    opp:'M3 17l6-6 4 4 8-8M14 7h7v7',
-    risk:'M12 9v4M12 17h.01M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
-    auto:'M13 2L3 14h7l-1 8 10-12h-7z',
-    pattern:'M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-7M20 16v-3'
-  };
-  var KIND_LABEL = {insight:'Insight', opp:'Opportunity', risk:'Risk', auto:'Automation', pattern:'Pattern'};
-  var KIND_COLOR = {insight:'var(--insight)', opp:'var(--opp)', risk:'var(--risk)', auto:'var(--auto)', pattern:'var(--ink-2)'};
-  var TOPICS = [
-    {test:/churn|cancel|leav|retention|unsubscrib|trial/i, res:[
-      {k:'pattern', t:'Cancellations cluster right after the <b>trial-to-paid transition</b> — a conversion problem, not a product problem.'},
-      {k:'opp', t:'Add a guided day-5 check-in during the trial. Accounts that hit an activation milestone retain <b>3–4× longer</b>.'},
-      {k:'risk', t:'If churn holds here, it erases roughly one month of new-customer growth every quarter. Treat as <b>high priority</b>.'},
-      {k:'auto', t:'Trigger an automated win-back sequence the moment a cancellation reason mentions price or value.'}
-    ]},
-    {test:/api|timeout|timing out|latency|downtime|integration|endpoint|server|slow|crash/i, res:[
-      {k:'risk', t:'Timeouts at <b>peak hours</b> point to a capacity ceiling — every failed request during checkout is lost revenue.'},
-      {k:'insight', t:'Failures concentrated at peak suggest the issue is <b>load</b>, not code. A cache or queue in front of the endpoint usually resolves it.'},
-      {k:'auto', t:'Set a latency alert at 2× baseline so the problem reaches you before it reaches customers.'},
-      {k:'opp', t:'Recovering even half of failed peak-hour checkouts could lift conversion with zero new traffic.'}
-    ]},
-    {test:/tag|categoriz|manual|hours|repetit|sort|organiz|admin|busywork|spend time/i, res:[
-      {k:'auto', t:'A textbook automation: route incoming feedback by <b>topic and sentiment</b> automatically — no manual tagging.'},
-      {k:'opp', t:'Reclaiming this time compounds — a few hours a week adds up to several work-weeks a year.'},
-      {k:'insight', t:'Manual sorting also delays insight. Automating it surfaces patterns in <b>real time</b>, not at week’s end.'},
-      {k:'pattern', t:'Tasks you repeat on a fixed cadence are the highest-ROI automation candidates in your workflow.'}
-    ]},
-    {test:/revenue|sales|flat|growth|traffic|convert|conversion|funnel|pricing|price|mrr/i, res:[
-      {k:'pattern', t:'Traffic up while revenue is flat means the leak is in the <b>funnel</b>, not the top of it.'},
-      {k:'opp', t:'Fix the step with the steepest drop-off first — small conversion gains there beat more traffic every time.'},
-      {k:'insight', t:'Segment by source: if one channel converts far better, shifting spend toward it lifts revenue on the same budget.'},
-      {k:'auto', t:'Auto-flag any week where traffic rises but conversion falls, so funnel leaks never go unnoticed.'}
-    ]},
-    {test:/feedback|customer|support|ticket|complaint|review|nps|survey/i, res:[
-      {k:'insight', t:'Recurring themes in feedback are your roadmap — when the same request appears 3+ times, it is a signal, not noise.'},
-      {k:'opp', t:'Turn your most-requested feature into a public commitment; it converts hesitant prospects and reduces churn risk.'},
-      {k:'pattern', t:'Sentiment shifts often precede churn by weeks. Tracking them gives you an early-warning system.'},
-      {k:'auto', t:'Auto-summarize daily support volume into one digest so you read the signal, not every ticket.'}
-    ]}
-  ];
-  var GENERIC = [
-    {k:'insight', t:'Lumen connects this note to related activity across your workspace to surface what it really means in context.'},
-    {k:'opp', t:'There is likely a quick win here — the highest-leverage move is usually the one you can act on this week.'},
-    {k:'pattern', t:'Watching how this trends over the next 7 days will show whether it is a blip or a pattern worth acting on.'},
-    {k:'auto', t:'Anything you would check on a schedule, Lumen can monitor for you and alert only when it matters.'}
-  ];
-  function analyzeLocal(text){
-    var picks = [], used = {};
-    TOPICS.forEach(function(tp){ if(tp.test.test(text)) tp.res.forEach(function(r){ if(!used[r.k+r.t]){ picks.push(r); used[r.k+r.t]=1; } }); });
-    if(picks.length < 3){ GENERIC.forEach(function(r){ if(picks.length<4 && !picks.some(function(p){return p.k===r.k;})) picks.push(r); }); }
-    var order = {risk:0,opp:1,insight:2,pattern:3,auto:4}, seen={}, ordered=[];
-    picks.sort(function(a,b){ return order[a.k]-order[b.k]; });
-    picks.forEach(function(p){ if(!seen[p.k]){ ordered.push(p); seen[p.k]=1; } });
-    picks.forEach(function(p){ if(ordered.indexOf(p)===-1 && ordered.length<5) ordered.push(p); });
-    return ordered.slice(0,5);
-  }
-
-  var pgText=document.getElementById('pgText'), pgOut=document.getElementById('pgOut'),
-      pgRun=document.getElementById('pgRun'), pgStatus=document.getElementById('pgStatus');
-  var typeTimer = null;
-  function typeInto(el, str){
-    if(typeTimer){ clearInterval(typeTimer); typeTimer=null; }
-    if(reduced){ el.value = str; el.focus(); return; }
-    el.value=''; el.focus(); var i=0;
-    typeTimer = setInterval(function(){
-      el.value = str.slice(0, ++i);
-      el.scrollTop = el.scrollHeight;
-      if(i>=str.length){ clearInterval(typeTimer); typeTimer=null; }
-    }, 16);
-  }
-  document.getElementById('pgChips').addEventListener('click', function(e){
-    var c = e.target.closest('.chip'); if(!c) return; typeInto(pgText, c.textContent.trim());
-  });
-  function emptyState(){
-    pgOut.innerHTML = '<div class="pg-empty" id="pgEmpty"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A7.5 7.5 0 0 0 4 14.5c.4.5.6 1.1.6 1.7V18a2 2 0 0 0 2 2M14.5 2A7.5 7.5 0 0 1 20 14.5c-.4.5-.6 1.1-.6 1.7V18a2 2 0 0 1-2 2M9 22h6M10 18h4"/></svg><p>Your analysis will appear here. Pick an example or write your own, then hit Analyze.</p></div>';
-  }
-  document.getElementById('pgClear').addEventListener('click', function(){ pgText.value=''; emptyState(); pgStatus.textContent='● idle · ready'; });
-  function resCard(r){
-    return '<div class="term-line"><span class="ttag '+r.k+'">'+KIND_LABEL[r.k]+'</span><span class="ttx">'+r.t+'</span></div>';
-  }
-  function render(results){
-    pgOut.innerHTML='';
-    var head = document.createElement('div'); head.className='term-done'; head.textContent='✓ analysis complete · '+results.length+' findings'; pgOut.appendChild(head);
-    results.forEach(function(r,i){ setTimeout(function(){ var el=document.createElement('div'); el.innerHTML=resCard(r); pgOut.appendChild(el.firstChild); }, i*220); });
-    setTimeout(function(){
-      var pr=document.createElement('div'); pr.className='term-prompt'; pr.innerHTML='<span class="c">$</span> <span class="term-cursor"></span>'; pgOut.appendChild(pr);
-      var cta=document.createElement('button'); cta.type='button'; cta.className='btn btn-primary res'; cta.style.cssText='align-self:flex-start;margin-top:12px;font-size:13px;padding:10px 18px';
-      cta.textContent='Get this running on my real data →';
-      cta.addEventListener('click', function(){ openModal('mSignup'); });
-      pgOut.appendChild(cta);
-      pgStatus.textContent='● done · '+results.length+' findings'; pgRun.disabled=false;
-    }, results.length*220+220);
-  }
-  pgRun.addEventListener('click', function(){
-    var text = pgText.value.trim();
-    if(!text){ pgText.focus(); pgText.style.borderColor='var(--risk)'; setTimeout(function(){ pgText.style.borderColor=''; },1200); pgStatus.textContent='Add a note to analyze'; return; }
-    pgRun.disabled=true; pgStatus.textContent='● analyzing…';
-    pgOut.innerHTML='<div class="term-prompt"><span class="c">$</span> lumen analyze --note<br><span class="thinkmsg">▸ reading your note…</span><span class="term-cursor"></span></div>';
-    var steps=['reading your note…','cross-referencing workspace patterns…','scoring opportunities and risks…','drafting recommendations…'], si=0;
-    var stepInt=setInterval(function(){ si++; var th=pgOut.querySelector('.thinkmsg'); if(th&&steps[si]) th.textContent='▸ '+steps[si]; }, 480);
-    // Ask the backend; fall back to the local engine if it is unreachable (e.g. static hosting).
-    var t0 = performance.now();
-    fetch('/api/analyze', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:text})})
-      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
-      .then(function(d){ if(!d || !d.findings || !d.findings.length) throw 0; finish(d.findings); })
-      .catch(function(){ finish(analyzeLocal(text)); });
-    function finish(results){
-      var wait = Math.max(0, 1600 - (performance.now()-t0));   // keep the "thinking" beat readable
-      setTimeout(function(){ clearInterval(stepInt); render(results); }, wait);
-    }
-  });
-  pgText.addEventListener('keydown', function(e){ if((e.metaKey||e.ctrlKey)&&e.key==='Enter') pgRun.click(); });
-
-  /* ============================================================
-     MOTION & INTERACTIVITY LAYER (all enhancement-only, reduced-motion safe)
-     ============================================================ */
-
-  // confetti burst on signup (hoisted declaration → available to done())
-  function confetti(x, y){
-    if(reduced) return;
-    var colors = ['#F5451B','#FF8A4D','#FFFFFF','#FFC9B3'];
-    for(var i=0;i<36;i++){
-      (function(idx){
-        var p = document.createElement('div'); p.className='confetti';
-        p.style.background = colors[idx % colors.length];
-        p.style.left = x+'px'; p.style.top = y+'px';
-        if(idx%3===0) p.style.borderRadius='50%';
-        document.body.appendChild(p);
-        var ang = Math.random()*Math.PI*2, vel = 140 + Math.random()*210;
-        var dx = Math.cos(ang)*vel, dy = Math.sin(ang)*vel - 170;
-        var a = p.animate(
-          [{transform:'translate(0,0) rotate(0deg)', opacity:1},
-           {transform:'translate('+dx+'px,'+(dy+400)+'px) rotate('+(Math.random()*720-360)+'deg)', opacity:0}],
-          {duration:1000 + Math.random()*650, easing:'cubic-bezier(.2,.6,.3,1)'});
-        a.onfinish = function(){ p.remove(); };
-      })(i);
-    }
-  }
-
-  // scroll progress bar + nav scroll-spy
-  var progress = document.getElementById('progress');
-  var spySections = ['playground','features','pricing','faq'].map(function(id){ return document.getElementById(id); });
-  var spyLinks = [].slice.call(document.querySelectorAll('.nav-links a'));
-  function onScroll2(){
-    var de = document.documentElement, max = de.scrollHeight - de.clientHeight;
-    if(progress) progress.style.width = (max>0 ? (de.scrollTop/max*100) : 0) + '%';
-    var y = (window.scrollY || de.scrollTop) + 100, cur = null;
-    spySections.forEach(function(s){ if(s && s.offsetTop <= y) cur = s.id; });
-    spyLinks.forEach(function(a){ a.classList.toggle('active', a.getAttribute('href') === '#'+cur); });
-  }
-  onScroll2(); addEventListener('scroll', onScroll2, {passive:true});
-
-  if(!reduced){
-    // magnetic primary CTAs
-    [].forEach.call(document.querySelectorAll('.btn-primary'), function(btn){
-      btn.addEventListener('mousemove', function(e){
-        var b = btn.getBoundingClientRect();
-        var mx = e.clientX - (b.left + b.width/2), my = e.clientY - (b.top + b.height/2);
-        btn.style.transform = 'translate('+(mx*0.3)+'px,'+(my*0.4 - 2)+'px)';
-      });
-      btn.addEventListener('mouseleave', function(){ btn.style.transform=''; });
-    });
-    // 3D cursor tilt
-    function tilt(el, max){
-      el.addEventListener('mousemove', function(e){
-        var b = el.getBoundingClientRect();
-        var px = (e.clientX-b.left)/b.width - 0.5, py = (e.clientY-b.top)/b.height - 0.5;
-        el.style.transform = 'perspective(1000px) rotateY('+(px*max)+'deg) rotateX('+(-py*max)+'deg)';
-      });
-      el.addEventListener('mouseleave', function(){ el.style.transform=''; });
-    }
-    var appCard = document.getElementById('appCard'); if(appCard) tilt(appCard, 6);
-    [].forEach.call(document.querySelectorAll('.feat'), function(f){ tilt(f, 7); });
-  }
-
-  // pricing monthly/yearly toggle
-  var priceToggle = document.getElementById('priceToggle');
-  if(priceToggle){
-    priceToggle.addEventListener('click', function(e){
-      var btn = e.target.closest('button'); if(!btn) return;
-      var bill = btn.getAttribute('data-bill');
-      [].forEach.call(priceToggle.querySelectorAll('button'), function(b){ b.classList.toggle('on', b===btn); });
-      [].forEach.call(document.querySelectorAll('.pcard'), function(card){
-        var price = card.querySelector('.pprice'), per = card.querySelector('.pper');
-        if(!price) return;
-        var val = price.getAttribute('data-'+bill);
-        price.textContent = val;
-        if(val === '$0'){ per.textContent = 'free forever'; }
-        else { per.textContent = bill==='yr' ? '/mo · billed yearly' : '/mo · billed monthly'; }
-      });
-    });
-  }
-
-  // FAQ accordion (one open at a time)
-  var faqList = document.getElementById('faqList');
-  if(faqList){
-    faqList.addEventListener('click', function(e){
-      var q = e.target.closest('.faq-q'); if(!q) return;
-      var item = q.parentElement, isOpen = item.classList.contains('open');
-      [].forEach.call(faqList.querySelectorAll('.faq-item'), function(it){ it.classList.remove('open'); });
-      if(!isOpen) item.classList.add('open');
-    });
-  }
-
-  // cursor spotlight on dark sections
-  [].forEach.call(document.querySelectorAll('.spotlight'), function(el){
-    el.addEventListener('mousemove', function(e){
-      var b = el.getBoundingClientRect();
-      el.style.setProperty('--mx', (e.clientX-b.left)+'px');
-      el.style.setProperty('--my', (e.clientY-b.top)+'px');
-    });
-  });
-
-  // live ticker tape (duplicated once for a seamless loop)
-  var tickerTrack = document.getElementById('tickerTrack');
-  if(tickerTrack){
-    var TICK = [['Risk','Revenue leak detected in checkout flow'],['Opportunity','Enterprise segment converting +34%'],
-      ['Pattern','Pricing tickets up 22% this week'],['Automation','Day-12 trial nudge ready to enable'],
-      ['Insight','Tuesday cohorts activate 27% more'],['Risk','Checkout API p95 latency climbing at peak'],
-      ['Opportunity','“Export” requested 14× — ship to lift retention']];
-    var th = TICK.map(function(t){ return '<span class="tk"><span class="d"></span><b>'+t[0]+'</b> · '+t[1]+'</span>'; }).join('');
-    tickerTrack.innerHTML = th + th;
-  }
-
-  // live dashboard — streaming insight feed + ticking KPIs + drawn sparklines
-  if(!reduced){
-    var liveFeed = document.getElementById('liveFeed');
-    var FEED = [
-      {k:'risk', l:'Risk detected', t:'Trial-to-paid conversion dropped 8% — cancellations spike at day 14.'},
-      {k:'opp', l:'Opportunity', t:'Enterprise leads convert 3.4× faster. Reallocating spend could add ~$6k MRR.'},
-      {k:'insight', l:'Pattern', t:'Support tickets about pricing rose 22% — sentiment turning before churn.'},
-      {k:'auto', l:'Automation', t:'Auto-send a day-12 nudge to low-activation trials. Ready to enable.'},
-      {k:'risk', l:'Risk detected', t:'Checkout API p95 latency up 180ms at peak — revenue at risk.'},
-      {k:'opp', l:'Opportunity', t:'“Export” requested 14× this month — shipping it could lift retention.'},
-      {k:'insight', l:'Pattern', t:'Tuesday signups activate 27% more than weekend cohorts.'},
-      {k:'auto', l:'Automation', t:'Weekly funnel-leak digest can run automatically every Monday.'}
-    ];
-    var fi = 3; // three cards already in markup
-    function feedCard(d){
-      return '<div class="ins '+d.k+' enter"><div class="tag"><span style="width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block"></span> '+d.l+'</div><div class="tx">'+d.t+'</div></div>';
-    }
-    function rotateFeed(){
-      if(!liveFeed || document.hidden) return;
-      var d = FEED[fi % FEED.length]; fi++;
-      var head = liveFeed.querySelector('.feed-h');
-      var tmp = document.createElement('div'); tmp.innerHTML = feedCard(d);
-      head.insertAdjacentElement('afterend', tmp.firstChild);
-      var cards = liveFeed.querySelectorAll('.ins');
-      if(cards.length > 3){
-        var last = cards[cards.length-1];
-        last.style.transition = 'opacity .4s, transform .4s'; last.style.opacity='0'; last.style.transform='translateY(8px)';
-        setTimeout(function(){ last.remove(); }, 400);
-      }
-    }
-    setInterval(rotateFeed, 3600);
-
-    var mrrEl = document.getElementById('kpiMrr'), actEl = document.getElementById('kpiActive');
-    var mrr = 48.2, act = 1284;
-    function tickKpi(){
-      if(document.hidden) return;
-      mrr = Math.max(46, Math.min(51, mrr + (Math.random()-0.42)*0.3));
-      act = Math.max(1240, act + Math.round((Math.random()-0.35)*9));
-      if(mrrEl){ mrrEl.textContent = '$'+mrr.toFixed(1)+'k'; mrrEl.classList.remove('flash'); void mrrEl.offsetWidth; mrrEl.classList.add('flash'); }
-      if(actEl){ actEl.textContent = act.toLocaleString('en-US'); actEl.classList.remove('flash'); void actEl.offsetWidth; actEl.classList.add('flash'); }
-    }
-    setInterval(tickKpi, 4200);
-
-    addEventListener('load', function(){
-      setTimeout(function(){
-        [].forEach.call(document.querySelectorAll('.app .kpi svg polyline, .app .chart-card svg path[stroke]'), function(p){
-          try{
-            var len = p.getTotalLength(); if(!len) return;
-            p.style.transition='none'; p.style.strokeDasharray=len; p.style.strokeDashoffset=len;
-            p.getBoundingClientRect();
-            p.style.transition='stroke-dashoffset 1.5s cubic-bezier(.16,1,.3,1)';
-            p.style.strokeDashoffset='0';
-          }catch(e){}
-        });
-      }, 120);
-    });
-  }
-
 })();
+
+/* ---------- scroll reveal ---------- */
+(function(){
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+  },{threshold:.16});
+  document.querySelectorAll('.reveal').forEach(function(el,i){
+    el.style.transitionDelay=(i%3*0.08)+'s'; io.observe(el);
+  });
+})();
+
+/* ---------- card spotlight follow ---------- */
+document.querySelectorAll('.card').forEach(function(c){
+  c.addEventListener('pointermove',function(e){
+    var r=c.getBoundingClientRect();
+    c.style.setProperty('--mx',(e.clientX-r.left)+'px');
+    c.style.setProperty('--my',(e.clientY-r.top)+'px');
+  });
+});
+
+/* ---------- scroll progress ---------- */
+window.addEventListener('scroll',function(){
+  var s=document.documentElement;
+  var p=s.scrollTop/(s.scrollHeight-s.clientHeight)*100;
+  document.getElementById('prog').style.width=p+'%';
+},{passive:true});
+
+/* ---------- live analysis (wired to /api/analyze, graceful fallback) ---------- */
+var note=document.getElementById('note'), out=document.getElementById('analysis'), t=null, lastQ='';
+function setStatus(txt){ out.innerHTML='<div class="status"><span class="ring"></span>'+txt+'</div>'; }
+function render(findings){
+  out.innerHTML='';
+  if(!findings||!findings.length){ out.innerHTML='<div class="status" style="color:var(--orange-2)">✓ Note saved — keep writing for deeper analysis</div>'; return; }
+  findings.slice(0,4).forEach(function(f,i){
+    var d=document.createElement('div'); d.className='finding';
+    d.style.animationDelay=(i*0.12)+'s';
+    d.innerHTML='<span class="tag">'+(f.k||'insight')+'</span><span class="txt">'+(f.t||'')+'</span>';
+    out.appendChild(d);
+  });
+}
+/* local fallback so the demo is alive even without the API */
+function localFindings(text){
+  var x=text.toLowerCase(), F=[];
+  if(/churn|cancel|trial|retention/.test(x))F=[{k:'pattern',t:'Cancellations cluster at the <b>trial-to-paid</b> moment — a conversion gap, not a product flaw.'},{k:'opp',t:'A guided day-5 check-in can lift retention <b>3–4×</b> for activated accounts.'},{k:'auto',t:'Auto-trigger a win-back email when a cancel reason mentions price.'}];
+  else if(/api|timeout|latency|slow|peak|downtime/.test(x))F=[{k:'risk',t:'Timeouts at <b>peak hours</b> signal a capacity ceiling — failed checkouts are lost revenue.'},{k:'insight',t:'Peak-only failures point to <b>load</b>, not code. A cache or queue usually resolves it.'},{k:'auto',t:'Set a latency alert at 2× baseline so it reaches you before customers.'}];
+  else if(/tag|manual|hours|repetit|sort|feedback/.test(x))F=[{k:'auto',t:'Classic automation: route feedback by <b>topic & sentiment</b> — no manual tagging.'},{k:'opp',t:'A few hours a week reclaimed compounds into several work-weeks a year.'},{k:'insight',t:'Automating it surfaces patterns in <b>real time</b>, not at week\'s end.'}];
+  else if(/revenue|sales|flat|traffic|convert|funnel|pricing/.test(x))F=[{k:'pattern',t:'Traffic up but revenue flat means the leak is in the <b>funnel</b>, not the top.'},{k:'opp',t:'Fix the steepest drop-off step first — it beats more traffic every time.'},{k:'insight',t:'Segment by source and shift spend to the channel that already converts.'}];
+  else if(text.trim().length>3)F=[{k:'insight',t:'Logged. Lumen is watching this thread and will flag <b>patterns</b> as they emerge.'},{k:'pattern',t:'The more context you add, the sharper the next analysis gets.'}];
+  return F;
+}
+function analyze(){
+  var q=note.value.trim();
+  if(q===lastQ) return; lastQ=q;
+  if(q.length<3){ out.innerHTML=''; return; }
+  setStatus('Lumen is analysing…');
+  fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:q})})
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(d){ setTimeout(function(){ render(d.findings); },420); })
+    .catch(function(){ setTimeout(function(){ render(localFindings(q)); },420); });
+}
+note.addEventListener('input',function(){ clearTimeout(t); t=setTimeout(analyze,650); });
+document.querySelectorAll('#chips .chip').forEach(function(c){
+  c.addEventListener('click',function(){ note.value=c.textContent; note.focus(); lastQ=''; analyze(); });
+});
+
+/* ---------- signup (wired to /api/signup) ---------- */
+document.getElementById('signupForm').addEventListener('submit',function(){
+  var name=document.getElementById('su-name').value.trim();
+  var email=document.getElementById('su-email').value.trim();
+  var msg=document.getElementById('su-msg'), btn=document.getElementById('su-btn');
+  if(!name||!/.+@.+\..+/.test(email)){ msg.textContent='Please enter a name and a valid email.'; return; }
+  btn.textContent='Securing your spot…';
+  fetch('/api/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,email:email})})
+    .then(function(r){ return r.json(); })
+    .then(function(d){ msg.textContent='✓ You\'re in, '+name.split(' ')[0]+'. Lumen is warming up your analyst.'; btn.textContent='Claim early access ↗'; document.getElementById('signupForm').reset(); })
+    .catch(function(){ msg.textContent='✓ You\'re on the list, '+name.split(' ')[0]+'!'; btn.textContent='Claim early access ↗'; });
+});
 </script>
 </body>
 </html>
